@@ -1,0 +1,1161 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ exam_title }} | ExamPro{% endblock %}
+{% block breadcrumb %}Student / Examination / Taking Exam{% endblock %}
+{% block page_heading %}{{ exam_title }}{% endblock %}
+
+{% block page_subtitle %}
+Stay focused and manage your time carefully.
+{% endblock %}
+
+{% block content %}
+
+<div class="exam-workspace">
+
+    <div class="exam-topbar">
+
+        <div class="exam-topbar-info">
+            <span class="exam-live-dot"></span>
+            <span>EXAMINATION IN PROGRESS</span>
+        </div>
+
+        <div class="exam-timer" id="exam-timer">
+            <span class="exam-timer-icon">◷</span>
+            <div>
+                <small>TIME REMAINING</small>
+                <strong id="timer-display">00:00</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('take_exam', attempt_id=attempt.id) }}"
+          id="exam-form">
+
+        <input type="hidden" name="action" id="exam-action" value="save">
+
+        <div class="exam-layout">
+
+            <div class="exam-main">
+
+                <!-- PROGRESS -->
+
+                <div class="exam-progress-card">
+
+                    <div class="exam-progress-heading">
+                        <strong>Your Progress</strong>
+
+                        <span>
+                            <span id="answered-count">0</span>
+                            / {{ questions|length }} Answered
+                        </span>
+                    </div>
+
+                    <div class="exam-progress-track">
+                        <div class="exam-progress-fill"
+                             id="exam-progress-fill"></div>
+                    </div>
+
+                </div>
+
+
+                <!-- QUESTIONS -->
+
+                {% for question in questions %}
+
+                <div class="exam-question-card"
+                     id="question-{{ loop.index }}"
+                     data-question="{{ loop.index }}">
+
+                    <div class="exam-question-heading">
+
+                        <span class="exam-question-number">
+                            QUESTION {{ "%02d"|format(loop.index) }}
+                        </span>
+
+                        <span class="exam-question-marks">
+                            {{ question.marks }} Marks
+                        </span>
+
+                    </div>
+
+
+                    <div class="exam-question-review-row">
+
+                        <h3>{{ question.question_text }}</h3>
+
+                        <button type="button"
+                                class="exam-review-button"
+                                id="review-button-{{ loop.index }}"
+                                onclick="toggleReview({{ loop.index }})"
+                                aria-pressed="false">
+
+                            <span id="review-icon-{{ loop.index }}">☆</span>
+
+                            <span id="review-text-{{ loop.index }}">
+                                Mark for Review
+                            </span>
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- OPTIONS -->
+
+                    <div class="exam-options">
+
+                        {% for letter, option in [
+                            ('A', question.option_a),
+                            ('B', question.option_b),
+                            ('C', question.option_c),
+                            ('D', question.option_d)
+                        ] %}
+
+                        <label class="exam-option">
+
+                            <input type="radio"
+                                   name="answer_{{ question.id }}"
+                                   value="{{ letter }}"
+                                   {% if saved_answers.get(question.id) == letter %}
+                                   checked
+                                   {% endif %}>
+
+                            <span class="exam-option-letter">
+                                {{ letter }}
+                            </span>
+
+                            <span class="exam-option-text">
+                                {{ option }}
+                            </span>
+
+                            <span class="exam-option-check">✓</span>
+
+                        </label>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div class="exam-question-footer">
+
+                        <span>
+                            Question {{ loop.index }} of {{ questions|length }}
+                        </span>
+
+                        <div class="exam-question-navigation">
+
+                            {% if not loop.first %}
+
+                            <button type="button"
+                                    class="exam-nav-button"
+                                    onclick="showQuestion({{ loop.index - 1 }})">
+                                ← Previous
+                            </button>
+
+                            {% endif %}
+
+                            {% if not loop.last %}
+
+                            <button type="button"
+                                    class="exam-nav-button exam-next-button"
+                                    onclick="showQuestion({{ loop.index + 1 }})">
+                                Next →
+                            </button>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+
+                <!-- SUBMISSION CARD -->
+
+                <div class="exam-submit-card">
+
+                    <div>
+                        <strong>Ready to submit?</strong>
+
+                        <p>
+                            Review all your answers before final submission.
+                            You cannot change them after submission.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            class="exam-submit-button"
+                            id="submit-exam-button">
+                        Review & Submit →
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- SIDEBAR -->
+
+            <aside class="exam-sidebar">
+
+                <div class="exam-sidebar-card">
+
+                    <h3>Question Navigator</h3>
+
+                    <p class="exam-sidebar-description">
+                        Select a question to navigate directly.
+                    </p>
+
+                    <div class="exam-question-grid">
+
+                        {% for question in questions %}
+
+                        <button type="button"
+                                class="exam-question-jump not-visited"
+                                id="jump-{{ loop.index }}"
+                                onclick="showQuestion({{ loop.index }})">
+                            {{ loop.index }}
+                        </button>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="exam-legend">
+
+                        <div>
+                            <span class="legend-dot legend-answered"></span>
+                            Answered
+                        </div>
+
+                        <div>
+                            <span class="legend-dot legend-unanswered"></span>
+                            Not answered
+                        </div>
+
+                        <div>
+                            <span class="legend-dot legend-not-visited"></span>
+                            Not visited
+                        </div>
+
+                        <div>
+                            <span class="legend-dot legend-review"></span>
+                            Marked for Review
+                        </div>
+
+                        <div>
+                            <span class="legend-dot legend-current"></span>
+                            Current question
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SAVE STATUS -->
+
+                <div class="exam-save-status"
+                     id="exam-save-status">
+
+                    <span class="save-status-dot"></span>
+
+                    <span id="save-status-text">
+                        All answers saved
+                    </span>
+
+                </div>
+
+
+                <!-- GUIDANCE -->
+
+                <div class="exam-sidebar-card exam-guidance-card">
+
+                    <span class="exam-guidance-icon">ⓘ</span>
+
+                    <strong>Exam Guidelines</strong>
+
+                    <p>
+                        Your answers are automatically saved immediately
+                        after selecting or clearing an option.
+                    </p>
+
+                    <p>
+                        You can navigate between questions using the
+                        question navigator.
+                    </p>
+
+                    <p>
+                        Use Mark for Review to remember questions you
+                        want to revisit.
+                    </p>
+
+                    <p>
+                        Your examination will be submitted automatically
+                        when the timer reaches zero.
+                    </p>
+
+                </div>
+
+
+                <button type="button"
+                        class="exam-save-button"
+                        id="save-answers-button">
+                    Save Answers
+                </button>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- ==========================================
+     FINAL REVIEW SCREEN
+=========================================== -->
+
+<div class="exam-confirm-overlay"
+     id="exam-review-overlay">
+
+    <div class="exam-confirm-dialog exam-review-dialog">
+
+        <div class="exam-confirm-icon">✓</div>
+
+        <h3>Review Your Examination</h3>
+
+        <p>
+            Check your answers and review marks before submitting.
+            You can still return to any question.
+        </p>
+
+
+        <!-- REVIEW SUMMARY -->
+
+        <div class="exam-review-summary">
+
+            <div class="exam-review-stat">
+                <strong id="review-answered-count">0</strong>
+                <span>Answered</span>
+            </div>
+
+            <div class="exam-review-stat">
+                <strong id="review-unanswered-count">0</strong>
+                <span>Not Answered</span>
+            </div>
+
+            <div class="exam-review-stat">
+                <strong id="review-marked-count">0</strong>
+                <span>Marked for Review</span>
+            </div>
+
+        </div>
+
+
+        <div class="exam-review-list"
+             id="exam-review-list">
+        </div>
+
+
+        <div class="exam-confirm-actions">
+
+            <button type="button"
+                    id="continue-review"
+                    class="exam-cancel-button">
+                Continue Exam
+            </button>
+
+            <button type="button"
+                    id="proceed-submit"
+                    class="exam-confirm-button">
+                Proceed to Submit →
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     FINAL SUBMISSION CONFIRMATION
+=========================================== -->
+
+<div class="exam-confirm-overlay"
+     id="exam-confirm-overlay">
+
+    <div class="exam-confirm-dialog">
+
+        <div class="exam-confirm-icon">?</div>
+
+        <h3>Submit your examination?</h3>
+
+        <p>
+            Once submitted, you cannot change your answers.
+            Are you sure you want to finish?
+        </p>
+
+        <div class="exam-confirm-actions">
+
+            <button type="button"
+                    id="cancel-submit"
+                    class="exam-cancel-button">
+                Go Back
+            </button>
+
+            <button type="button"
+                    id="confirm-submit"
+                    class="exam-confirm-button">
+                Yes, Submit
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+(function () {
+
+    const form = document.getElementById("exam-form");
+    const timerDisplay = document.getElementById("timer-display");
+    const timerContainer = document.getElementById("exam-timer");
+    const actionField = document.getElementById("exam-action");
+    const answeredCount = document.getElementById("answered-count");
+    const progressFill = document.getElementById("exam-progress-fill");
+
+    const totalQuestions = Number("{{ questions|length }}");
+    let remainingSeconds = Number("{{ remaining_seconds }}");
+
+    const attemptId = Number("{{ attempt.id }}");
+
+    const saveStatus = document.getElementById("exam-save-status");
+    const saveStatusText = document.getElementById("save-status-text");
+
+    const questionIds = {{ questions | map(attribute='id') | list | tojson }};
+    const initiallyMarkedQuestions = {{ marked_question_ids | tojson }};
+
+    const reviewedQuestions = new Set(
+        initiallyMarkedQuestions.map(Number)
+    );
+
+    let pendingSaves = 0;
+    let saveQueue = Promise.resolve();
+    let reviewQueue = Promise.resolve();
+
+    let isSubmitting = false;
+    let currentQuestion = 1;
+    let timerInterval = null;
+    let saveFailed = false;
+
+    const visitedQuestions = new Set();
+
+    const questionCards = document.querySelectorAll(
+        ".exam-question-card"
+    );
+
+    const jumpButtons = document.querySelectorAll(
+        ".exam-question-jump"
+    );
+
+
+    // ==========================================
+    // SAVE STATUS
+    // ==========================================
+
+    function updateSaveStatus(status, message) {
+
+        saveStatus.classList.remove(
+            "saving",
+            "saved",
+            "save-error"
+        );
+
+        saveStatus.classList.add(status);
+        saveStatusText.textContent = message;
+
+    }
+
+
+    // ==========================================
+    // SAVE ANSWER OR CLEAR ANSWER
+    // ==========================================
+
+    function saveAnswerImmediately(radio) {
+
+        if (isSubmitting) {
+            return Promise.resolve();
+        }
+
+        pendingSaves++;
+
+        updateSaveStatus("saving", "Saving answer...");
+
+        const selectedRadio = form.querySelector(
+            'input[name="' + radio.name + '"]:checked'
+        );
+
+        const selectedOption = selectedRadio
+            ? selectedRadio.value
+            : "";
+
+        const questionId = Number(
+            radio.name.replace("answer_", "")
+        );
+
+        const saveOperation = saveQueue.then(async function () {
+
+            const response = await fetch(
+                `/exam/attempt/${attemptId}/autosave`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        question_id: questionId,
+                        selected_option: selectedOption
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to save answer."
+                );
+            }
+
+        });
+
+        saveQueue = saveOperation.catch(function () {});
+
+        return saveOperation
+
+            .then(function () {
+
+                pendingSaves--;
+
+                if (pendingSaves === 0 && !saveFailed) {
+                    updateSaveStatus("saved", "All answers saved");
+                }
+
+            })
+
+            .catch(function (error) {
+
+                pendingSaves--;
+                saveFailed = true;
+
+                updateSaveStatus(
+                    "save-error",
+                    "Save failed — please retry."
+                );
+
+                console.error("Answer saving error:", error);
+
+            });
+
+    }
+
+
+    // ==========================================
+    // REVIEW BUTTON
+    // ==========================================
+
+    function updateReviewButton(number) {
+
+        const questionId = Number(questionIds[number - 1]);
+        const isMarked = reviewedQuestions.has(questionId);
+
+        const button = document.getElementById(
+            "review-button-" + number
+        );
+
+        const icon = document.getElementById(
+            "review-icon-" + number
+        );
+
+        const text = document.getElementById(
+            "review-text-" + number
+        );
+
+        if (!button) return;
+
+        button.classList.toggle("marked", isMarked);
+
+        button.setAttribute(
+            "aria-pressed",
+            String(isMarked)
+        );
+
+        icon.textContent = isMarked ? "★" : "☆";
+
+        text.textContent = isMarked
+            ? "Marked for Review"
+            : "Mark for Review";
+
+    }
+
+
+    // ==========================================
+    // MARK OR UNMARK FOR REVIEW
+    // ==========================================
+
+    window.toggleReview = async function (number) {
+
+        if (isSubmitting) return;
+
+        const questionId = Number(questionIds[number - 1]);
+
+        if (!questionId) return;
+
+        const button = document.getElementById(
+            "review-button-" + number
+        );
+
+        if (button.disabled) return;
+
+        const shouldMark = !reviewedQuestions.has(questionId);
+
+        button.disabled = true;
+
+        try {
+
+            const reviewOperation = reviewQueue.then(async function () {
+
+                const response = await fetch(
+                    `/exam/attempt/${attemptId}/review`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            question_id: questionId,
+                            is_marked_for_review: shouldMark
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to update review status."
+                    );
+                }
+
+                return data;
+
+            });
+
+            reviewQueue = reviewOperation.catch(function () {});
+
+            const data = await reviewOperation;
+
+            if (data.is_marked_for_review) {
+                reviewedQuestions.add(questionId);
+            } else {
+                reviewedQuestions.delete(questionId);
+            }
+
+            updateReviewButton(number);
+            updateQuestionPalette();
+
+        } catch (error) {
+
+            console.error("Review update error:", error);
+            alert(error.message);
+
+        } finally {
+
+            button.disabled = false;
+
+        }
+
+    };
+
+
+    // ==========================================
+    // PALETTE
+    // ==========================================
+
+    function updateQuestionPalette() {
+
+        questionCards.forEach(function (card, index) {
+
+            const number = index + 1;
+
+            const button = document.getElementById(
+                "jump-" + number
+            );
+
+            const questionId = Number(questionIds[index]);
+
+            const selected = card.querySelector(
+                'input[type="radio"]:checked'
+            );
+
+            button.classList.remove(
+                "answered",
+                "unanswered",
+                "not-visited",
+                "marked-review"
+            );
+
+            if (reviewedQuestions.has(questionId)) {
+                button.classList.add("marked-review");
+            }
+
+            else if (selected) {
+                button.classList.add("answered");
+            }
+
+            else if (visitedQuestions.has(number)) {
+                button.classList.add("unanswered");
+            }
+
+            else {
+                button.classList.add("not-visited");
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // PROGRESS
+    // ==========================================
+
+    function updateProgress() {
+
+        let answered = 0;
+
+        questionCards.forEach(function (card) {
+
+            const selected = card.querySelector(
+                'input[type="radio"]:checked'
+            );
+
+            if (selected) answered++;
+
+        });
+
+        answeredCount.textContent = answered;
+
+        const percentage = totalQuestions > 0
+            ? (answered / totalQuestions) * 100
+            : 0;
+
+        progressFill.style.width = percentage + "%";
+
+        updateQuestionPalette();
+
+    }
+
+
+    // ==========================================
+    // NAVIGATION
+    // ==========================================
+
+    window.showQuestion = function (number) {
+
+        if (number < 1 || number > totalQuestions) return;
+
+        currentQuestion = number;
+        visitedQuestions.add(number);
+
+        questionCards.forEach(function (card) {
+            card.classList.remove("active");
+        });
+
+        jumpButtons.forEach(function (button) {
+            button.classList.remove("current");
+        });
+
+        document.getElementById(
+            "question-" + number
+        ).classList.add("active");
+
+        document.getElementById(
+            "jump-" + number
+        ).classList.add("current");
+
+        updateQuestionPalette();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    };
+
+
+    // ==========================================
+    // FINAL REVIEW SCREEN
+    // ==========================================
+
+    const reviewOverlay = document.getElementById(
+        "exam-review-overlay"
+    );
+
+    const reviewList = document.getElementById(
+        "exam-review-list"
+    );
+
+
+    function buildFinalReview() {
+
+        let answered = 0;
+        let unanswered = 0;
+        let marked = 0;
+
+        reviewList.innerHTML = "";
+
+        questionCards.forEach(function (card, index) {
+
+            const number = index + 1;
+            const questionId = Number(questionIds[index]);
+
+            const selected = card.querySelector(
+                'input[type="radio"]:checked'
+            );
+
+            const isAnswered = Boolean(selected);
+            const isMarked = reviewedQuestions.has(questionId);
+
+            if (isAnswered) answered++;
+            else unanswered++;
+
+            if (isMarked) marked++;
+
+            let status = "Not Answered";
+            let statusClass = "not-answered";
+
+            if (isAnswered && isMarked) {
+                status = "Answered & Marked for Review";
+                statusClass = "answered-marked";
+            }
+
+            else if (isMarked) {
+                status = "Marked for Review";
+                statusClass = "marked";
+            }
+
+            else if (isAnswered) {
+                status = "Answered";
+                statusClass = "answered";
+            }
+
+            const item = document.createElement("button");
+
+            item.type = "button";
+            item.className = "exam-review-item";
+            item.innerHTML = `
+                <span class="exam-review-item-number">
+                    ${number}
+                </span>
+                <span class="exam-review-item-status ${statusClass}">
+                    ${status}
+                </span>
+                <span class="exam-review-item-arrow">→</span>
+            `;
+
+            item.addEventListener("click", function () {
+
+                reviewOverlay.classList.remove("show");
+
+                showQuestion(number);
+
+            });
+
+            reviewList.appendChild(item);
+
+        });
+
+        document.getElementById(
+            "review-answered-count"
+        ).textContent = answered;
+
+        document.getElementById(
+            "review-unanswered-count"
+        ).textContent = unanswered;
+
+        document.getElementById(
+            "review-marked-count"
+        ).textContent = marked;
+
+    }
+
+
+    // ==========================================
+    // TIMER
+    // ==========================================
+
+    function formatTime(seconds) {
+
+        const minutes = Math.floor(seconds / 60);
+        const remaining = seconds % 60;
+
+        return String(minutes).padStart(2, "0")
+            + ":"
+            + String(remaining).padStart(2, "0");
+
+    }
+
+
+    function updateTimer() {
+
+        timerDisplay.textContent = formatTime(
+            remainingSeconds
+        );
+
+        if (remainingSeconds <= 300) {
+            timerContainer.classList.add("timer-warning");
+        }
+
+        if (remainingSeconds <= 60) {
+            timerContainer.classList.add("timer-danger");
+        }
+
+        if (remainingSeconds <= 0) {
+
+            clearInterval(timerInterval);
+
+            alert(
+                "Your examination time has ended. Your answers will now be submitted."
+            );
+
+            submitExam("submit");
+
+            return;
+
+        }
+
+        remainingSeconds--;
+
+    }
+
+
+    // ==========================================
+    // SUBMIT OR SAVE
+    // ==========================================
+
+    async function submitExam(action) {
+
+        if (isSubmitting) return;
+
+        isSubmitting = true;
+
+        updateSaveStatus(
+            "saving",
+            action === "submit"
+                ? "Preparing final submission..."
+                : "Finishing answer saving..."
+        );
+
+        await Promise.all([
+            saveQueue,
+            reviewQueue
+        ]);
+
+        if (saveFailed) {
+
+            isSubmitting = false;
+
+            alert(
+                "Some answers could not be saved. Please check your internet connection and try again."
+            );
+
+            return;
+
+        }
+
+        actionField.value = action;
+
+        form.submit();
+
+    }
+
+
+    // ==========================================
+    // OPTION CLICK TO SELECT / UNSELECT
+    // ==========================================
+
+    document.querySelectorAll(
+        '.exam-option input[type="radio"]'
+    ).forEach(function (radio) {
+
+        // Remember the radio's state before a mouse or touch click.
+        radio.addEventListener("pointerdown", function () {
+            radio.dataset.wasChecked = String(radio.checked);
+        });
+
+        // Also support keyboard activation.
+        radio.addEventListener("keydown", function (event) {
+
+            if (event.code === "Space") {
+                radio.dataset.wasChecked = String(radio.checked);
+            }
+
+        });
+
+        radio.addEventListener("click", function () {
+
+            if (isSubmitting) return;
+
+            // Clicking the already selected option clears it.
+            if (radio.dataset.wasChecked === "true") {
+
+                radio.checked = false;
+
+                radio.dispatchEvent(
+                    new Event("change", { bubbles: true })
+                );
+
+            }
+
+            radio.dataset.wasChecked = String(radio.checked);
+
+        });
+
+        radio.addEventListener("change", function () {
+
+            updateProgress();
+            saveAnswerImmediately(radio);
+
+        });
+
+    });
+
+
+    // ==========================================
+    // MANUAL SAVE
+    // ==========================================
+
+    document.getElementById(
+        "save-answers-button"
+    ).addEventListener("click", function () {
+
+        submitExam("save");
+
+    });
+
+
+    // ==========================================
+    // OPEN FINAL REVIEW
+    // ==========================================
+
+    document.getElementById(
+        "submit-exam-button"
+    ).addEventListener("click", function () {
+
+        buildFinalReview();
+        reviewOverlay.classList.add("show");
+
+    });
+
+
+    // ==========================================
+    // CLOSE REVIEW
+    // ==========================================
+
+    document.getElementById(
+        "continue-review"
+    ).addEventListener("click", function () {
+
+        reviewOverlay.classList.remove("show");
+
+    });
+
+
+    // ==========================================
+    // PROCEED TO CONFIRMATION
+    // ==========================================
+
+    const confirmOverlay = document.getElementById(
+        "exam-confirm-overlay"
+    );
+
+    document.getElementById(
+        "proceed-submit"
+    ).addEventListener("click", function () {
+
+        reviewOverlay.classList.remove("show");
+        confirmOverlay.classList.add("show");
+
+    });
+
+
+    document.getElementById(
+        "cancel-submit"
+    ).addEventListener("click", function () {
+
+        confirmOverlay.classList.remove("show");
+
+    });
+
+
+    document.getElementById(
+        "confirm-submit"
+    ).addEventListener("click", function () {
+
+        submitExam("submit");
+
+    });
+
+
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+
+    questionCards.forEach(function (card, index) {
+
+        const selected = card.querySelector(
+            'input[type="radio"]:checked'
+        );
+
+        if (selected) {
+            visitedQuestions.add(index + 1);
+        }
+
+    });
+
+    for (let number = 1; number <= totalQuestions; number++) {
+        updateReviewButton(number);
+    }
+
+    updateProgress();
+
+    if (totalQuestions > 0) {
+        showQuestion(1);
+    }
+
+    updateTimer();
+
+    timerInterval = setInterval(
+        updateTimer,
+        1000
+    );
+
+})();
+
+</script>
+
+{% endblock %}

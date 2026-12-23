@@ -1,0 +1,181 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Students | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Student Management{% endblock %}
+
+{% block page_heading %}Student Management{% endblock %}
+
+{% block page_subtitle %}
+View, search and manage all registered students.
+{% endblock %}
+
+{% block content %}
+
+<div class="student-management-page">
+
+    <div class="student-management-header">
+
+        <div>
+            <h2>Registered Students</h2>
+            <p>Manage your platform's student accounts and profiles.</p>
+        </div>
+
+        <div class="student-count-badge">
+            <span>{{ students|length }}</span>
+            <small>Students Found</small>
+        </div>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <form method="GET"
+          action="{{ url_for('admin_students') }}"
+          class="student-search-form">
+
+        <div class="student-search-input">
+
+            <span>⌕</span>
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search by student name or email..."
+            >
+
+        </div>
+
+        <button type="submit" class="student-search-btn">
+            Search
+        </button>
+
+        {% if search_query %}
+            <a href="{{ url_for('admin_students') }}"
+               class="student-clear-btn">
+                Clear
+            </a>
+        {% endif %}
+
+    </form>
+
+    <!-- STUDENT TABLE -->
+
+    <div class="student-table-card">
+
+        <div class="student-table-heading">
+            <h3>All Students</h3>
+            <span>{{ students|length }} records</span>
+        </div>
+
+        <div class="student-table-wrapper">
+
+            <table class="student-management-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Email Address</th>
+                        <th>Registration Date</th>
+                        <th>Account Type</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for student in students %}
+
+                    <tr>
+
+                        <td>
+                            <div class="student-identity">
+
+                                <div class="student-avatar">
+                                    {{ student.name[:1]|upper }}
+                                </div>
+
+                                <div>
+                                    <strong>{{ student.name }}</strong>
+                                    <small>Student ID: #{{ student.id }}</small>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <td>{{ student.email }}</td>
+
+                        <td>
+                            {% if student.created_at %}
+                                {{ student.created_at.strftime('%d %b %Y') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="student-role-badge">
+                                Student
+                            </span>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ url_for('admin_student_detail', student_id=student.id) }}"
+                                class="student-view-btn"
+                            >
+                                View Profile →
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+
+                            <div class="student-empty-state">
+
+                                <div class="student-empty-icon">♙</div>
+
+                                <h3>
+                                    {% if search_query %}
+                                        No students found
+                                    {% else %}
+                                        No students registered yet
+                                    {% endif %}
+                                </h3>
+
+                                <p>
+                                    {% if search_query %}
+                                        Try searching with a different name or email.
+                                    {% else %}
+                                        Registered student accounts will appear here.
+                                    {% endif %}
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="student-management-footer">
+        Showing {{ students|length }} student record(s).
+    </div>
+
+</div>
+
+{% endblock %}

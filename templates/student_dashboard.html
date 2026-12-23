@@ -1,0 +1,844 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | ExamPro{% endblock %}
+
+{% block breadcrumb %}Student / Overview{% endblock %}
+
+{% block page_heading %}Student Dashboard{% endblock %}
+
+{% block page_subtitle %}
+Your personal learning and examination space.
+{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME BANNER -->
+
+<div class="welcome-banner student-welcome">
+    <div>
+        <span class="student-eyebrow">YOUR LEARNING JOURNEY</span>
+        <h2>Welcome back, {{ current_user.name }}! 👋</h2>
+        <p>
+            Ready to challenge yourself?
+            Continue your unfinished examinations or explore new ones.
+        </p>
+    </div>
+    <div class="student-welcome-icon">🎓</div>
+</div>
+
+
+<!-- STUDENT STATISTICS -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <h3>Live Exams</h3>
+        <div class="stat-number">{{ live_exams|length }}</div>
+        <div class="stat-description">Currently open examinations</div>
+    </div>
+
+    <div class="stat-card">
+        <h3>Scheduled Exams</h3>
+        <div class="stat-number">{{ scheduled_exams|length }}</div>
+        <div class="stat-description">Opening within 24 hours</div>
+    </div>
+
+    <div class="stat-card">
+        <h3>Completed Exams</h3>
+        <div class="stat-number">{{ student_results|length }}</div>
+        <div class="stat-description">Your recent submissions</div>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending Exams</h3>
+        <div class="stat-number">{{ active_attempts|length }}</div>
+        <div class="stat-description">Examinations to continue</div>
+    </div>
+
+</div>
+
+
+<!-- SCHEDULED AND LIVE EXAMS -->
+
+<div class="exam-status-sections">
+
+    <!-- SCHEDULED EXAMS -->
+
+    <div class="content-card student-exams-section" id="scheduled-exams">
+
+        <div class="table-heading scheduled-heading">
+
+            <div>
+                <h3 class="section-title">📅 Scheduled Exams</h3>
+                <p class="section-description">
+                    Examinations opening within the next 24 hours.
+                </p>
+            </div>
+
+            <div class="scheduled-heading-actions">
+
+                <span class="table-count">
+                    {{ scheduled_exams|length }} Scheduled
+                </span>
+
+                <button type="button" id="enableNotifications" class="notification-bell-button"
+                    title="Enable notifications" aria-label="Enable notifications" aria-pressed="false">
+                    <span id="notificationBell">🔔</span>
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="notificationStatus" class="notification-status" role="status" aria-live="polite">
+            <span class="notification-status-dot"></span>
+            <span id="notificationStatusText">
+                Get reminders before exams open.
+            </span>
+        </div>
+
+        {% if scheduled_exams %}
+
+        <div class="student-exam-grid">
+
+            {% for exam in scheduled_exams %}
+
+            <div class="student-exam-card">
+
+                <div class="student-exam-card-top">
+                    <div class="student-exam-icon">📅</div>
+                    <span class="status pending">Scheduled</span>
+                </div>
+
+                <h3>{{ exam.title }}</h3>
+
+                <p class="student-exam-description">
+                    {{ exam.description or "Get ready for this upcoming examination." }}
+                </p>
+
+                <div class="student-exam-meta">
+                    <div>
+                        <span class="exam-meta-icon">◷</span>
+                        <span>{{ exam.duration }} minutes</span>
+                    </div>
+
+                    <div>
+                        <span class="exam-meta-icon">☰</span>
+                        <span>{{ exam.questions|length }} Questions</span>
+                    </div>
+                </div>
+
+                <div class="student-resume-progress">
+                    <p><strong>Available From</strong></p>
+                    <p>
+                        {{ exam.available_from_ist.strftime("%d %b %Y, %I:%M %p") }} IST
+                    </p>
+
+                    {% if exam.available_until_ist %}
+                    <p><strong>Available Until</strong></p>
+                    <p>
+                        {{ exam.available_until_ist.strftime("%d %b %Y, %I:%M %p") }} IST
+                    </p>
+                    {% endif %}
+                </div>
+
+                <div class="student-exam-footer">
+                    <span class="exam-ready-label">
+                        This examination has not opened yet.
+                    </span>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="student-empty-state">
+            <div class="student-empty-icon">📅</div>
+            <h3>No scheduled examinations</h3>
+            <p>
+                Examinations scheduled to open within the next
+                24 hours will appear here.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- LIVE EXAMS -->
+
+    <div class="content-card student-exams-section" id="live-exams">
+
+        <div class="table-heading">
+
+            <div>
+                <h3 class="section-title">🟢 Live Exams</h3>
+                <p class="section-description">
+                    Examinations currently open for students.
+                </p>
+            </div>
+
+            <span class="table-count">
+                {{ live_exams|length }} Live
+            </span>
+
+        </div>
+
+        {% if live_exams %}
+
+        <div class="student-exam-grid">
+
+            {% for exam in live_exams %}
+
+            {% set active_attempt = active_attempts.get(exam.id) %}
+
+            <div class="student-exam-card">
+
+                <div class="student-exam-card-top">
+                    <div class="student-exam-icon">📝</div>
+
+                    {% if active_attempt %}
+                    <span class="status active">In Progress</span>
+                    {% else %}
+                    <span class="status active">Live Now</span>
+                    {% endif %}
+                </div>
+
+                <h3>{{ exam.title }}</h3>
+
+                <p class="student-exam-description">
+                    {{ exam.description or "This examination is currently available." }}
+                </p>
+
+                <div class="student-exam-meta">
+                    <div>
+                        <span class="exam-meta-icon">◷</span>
+                        <span>{{ exam.duration }} minutes</span>
+                    </div>
+
+                    <div>
+                        <span class="exam-meta-icon">☰</span>
+                        <span>{{ exam.questions|length }} Questions</span>
+                    </div>
+                </div>
+
+                <div class="student-resume-progress">
+                    <p><strong>Examination Status</strong></p>
+                    <p>This examination is currently open.</p>
+
+                    {% if exam.available_until_ist %}
+                    <p><strong>Available Until</strong></p>
+                    <p>
+                        {{ exam.available_until_ist.strftime("%d %b %Y, %I:%M %p") }} IST
+                    </p>
+                    {% endif %}
+                </div>
+
+                <div class="student-exam-footer">
+
+                    {% if active_attempt %}
+
+                    <span class="exam-ready-label">
+                        Continue where you left off
+                    </span>
+
+                    <a href="{{ url_for('take_exam', attempt_id=active_attempt.id) }}"
+                        class="student-start-button student-resume-button">
+                        Resume Test <span>→</span>
+                    </a>
+
+                    {% else %}
+
+                    <span class="exam-ready-label">Ready to begin?</span>
+
+                    <a href="{{ url_for('exam_instructions', exam_id=exam.id) }}" class="student-start-button">
+                        Start Exam <span>→</span>
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="student-empty-state">
+            <div class="student-empty-icon">📝</div>
+            <h3>No live examinations</h3>
+            <p>
+                Examinations will appear here when their
+                scheduled opening time arrives.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- AVAILABLE EXAMINATIONS -->
+
+<div class="content-card student-exams-section" id="available-exams">
+
+    <div class="table-heading">
+        <div>
+            <h3 class="section-title">Available Examinations</h3>
+            <p class="section-description">
+                Choose an examination and test your knowledge.
+            </p>
+        </div>
+
+        <span class="table-count">
+            {{ available_exams|length }} Available
+        </span>
+    </div>
+
+    {% if available_exams %}
+
+    <div class="student-exam-grid">
+
+        {% for exam in available_exams %}
+
+        {% set active_attempt = active_attempts.get(exam.id) %}
+
+        <div class="student-exam-card">
+
+            <div class="student-exam-card-top">
+                <div class="student-exam-icon">📝</div>
+
+                {% if active_attempt %}
+                <span class="status active">In Progress</span>
+                {% else %}
+                <span class="status active">Available</span>
+                {% endif %}
+            </div>
+
+            <h3>{{ exam.title }}</h3>
+
+            <p class="student-exam-description">
+                {{ exam.description or "Test your knowledge with this examination." }}
+            </p>
+
+            <div class="student-exam-meta">
+                <div>
+                    <span class="exam-meta-icon">◷</span>
+                    <span>{{ exam.duration }} minutes</span>
+                </div>
+
+                <div>
+                    <span class="exam-meta-icon">☰</span>
+                    <span>{{ exam.questions|length }} Questions</span>
+                </div>
+            </div>
+
+            {% if active_attempt %}
+
+            {% set answered = active_attempt.answers
+            |selectattr("selected_option")
+            |list
+            |length
+            %}
+
+            <div class="student-resume-progress">
+                <div class="student-resume-progress-heading">
+                    <span>Your Progress</span>
+                    <strong>
+                        {{ answered }} / {{ exam.questions|length }} Answered
+                    </strong>
+                </div>
+
+                <div class="student-resume-progress-track">
+                    <div class="student-resume-progress-fill"
+                        style="width: {{ (answered / (exam.questions|length) * 100) if exam.questions|length else 0 }}%;">
+                    </div>
+                </div>
+            </div>
+
+            {% endif %}
+
+            <div class="student-exam-footer">
+
+                {% if active_attempt %}
+
+                <span class="exam-ready-label">
+                    Continue where you left off
+                </span>
+
+                <a href="{{ url_for('take_exam', attempt_id=active_attempt.id) }}"
+                    class="student-start-button student-resume-button">
+                    Resume Test <span>→</span>
+                </a>
+
+                {% else %}
+
+                <span class="exam-ready-label">Ready to begin?</span>
+
+                <a href="{{ url_for('exam_instructions', exam_id=exam.id) }}" class="student-start-button">
+                    Start Exam <span>→</span>
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="student-empty-state">
+        <div class="student-empty-icon">📚</div>
+        <h3>No examinations available</h3>
+        <p>
+            There are currently no active examinations.
+            Please check again later.
+        </p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- RECENT RESULTS -->
+
+<div class="content-card student-results-section" id="my-results">
+
+    <div class="table-heading">
+        <div>
+            <h3 class="section-title">Recent Examination Results</h3>
+            <p class="section-description">
+                Review your latest examination performance and answers.
+            </p>
+        </div>
+
+        <span class="table-count">
+            {{ student_results|length }} Results
+        </span>
+    </div>
+
+    {% if student_results %}
+
+    <div class="table-wrapper">
+        <table class="exam-table">
+
+            <thead>
+                <tr>
+                    <th>EXAMINATION</th>
+                    <th>SCORE</th>
+                    <th>TOTAL MARKS</th>
+                    <th>SUBMITTED</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for result in student_results %}
+
+                <tr>
+                    <td>
+                        <strong>{{ result.exam.title }}</strong>
+                    </td>
+
+                    <td>
+                        <strong>{{ result.score }}</strong>
+                    </td>
+
+                    <td>{{ result.total_marks }}</td>
+
+                    <td>
+                        {{ result.submitted_at.strftime("%d %b %Y") }}
+                    </td>
+
+                    <td>
+                        {% if result.attempt_id %}
+
+                        <a href="{{ url_for('exam_result', attempt_id=result.attempt_id) }}"
+                            class="student-start-button">
+                            View Answers & Explanations <span>→</span>
+                        </a>
+
+                        {% else %}
+
+                        <span class="exam-ready-label">
+                            Review unavailable
+                        </span>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="student-results-empty">
+        <div class="student-results-empty-icon">🏆</div>
+
+        <div>
+            <h3>Your results will appear here</h3>
+            <p>
+                Once you complete an examination,
+                your scores will be displayed here.
+            </p>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- NOTIFICATION STYLING -->
+
+<style>
+    .exam-status-sections {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        align-items: start;
+    }
+
+    .scheduled-heading {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .scheduled-heading-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .notification-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border: 1px solid #dbe3ee;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .notification-toggle:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+    }
+
+    .notification-bell {
+        font-size: 16px;
+    }
+
+    .notification-toggle.enabled {
+        color: #15803d;
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        cursor: default;
+    }
+
+    .notification-toggle.blocked {
+        color: #b45309;
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+
+    .notification-status {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .notification-status-dot {
+        width: 7px;
+        height: 7px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #94a3b8;
+    }
+
+    .notification-status.enabled {
+        color: #15803d;
+    }
+
+    .notification-status.enabled .notification-status-dot {
+        background: #22c55e;
+        box-shadow: 0 0 0 3px #dcfce7;
+    }
+
+    .notification-status.blocked {
+        color: #b45309;
+    }
+
+    .notification-status.blocked .notification-status-dot {
+        background: #f59e0b;
+    }
+
+    @media (max-width: 900px) {
+        .exam-status-sections {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .scheduled-heading-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .notification-toggle {
+            padding: 8px 10px;
+        }
+    }
+</style>
+
+
+<!-- BROWSER NOTIFICATION FUNCTIONALITY -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const enableButton =
+        document.getElementById("enableNotifications");
+
+    const bell =
+        document.getElementById("notificationBell");
+
+    if (!enableButton || !bell) {
+        return;
+    }
+
+    const scheduledExams = [
+        {% for exam in scheduled_exams %}
+        {
+            id: {{ exam.id | tojson }},
+            title: {{ exam.title | tojson }},
+            opensAt: {{ exam.opening_timestamp_ms | tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    if (!("Notification" in window)) {
+        enableButton.disabled = true;
+        enableButton.title = "Notifications are not supported";
+        return;
+    }
+
+    // Restore the student's notification preference.
+    let notificationsEnabled =
+        localStorage.getItem("exampro_notifications_enabled") === "true"
+        && Notification.permission === "granted";
+
+    function updateBell() {
+
+        enableButton.classList.toggle(
+            "enabled",
+            notificationsEnabled
+        );
+
+        enableButton.classList.toggle(
+            "disabled",
+            !notificationsEnabled
+        );
+
+        enableButton.setAttribute(
+            "aria-pressed",
+            String(notificationsEnabled)
+        );
+
+        enableButton.title = notificationsEnabled
+            ? "Turn off examination notifications"
+            : "Turn on examination notifications";
+
+        enableButton.setAttribute(
+            "aria-label",
+            enableButton.title
+        );
+
+        bell.textContent = "🔔";
+    }
+
+    function showNotification(title, message, tag) {
+
+        if (
+            !notificationsEnabled ||
+            Notification.permission !== "granted"
+        ) {
+            return;
+        }
+
+        new Notification(title, {
+            body: message,
+            tag: tag
+        });
+    }
+
+    function checkScheduledExams() {
+
+        if (
+            !notificationsEnabled ||
+            Notification.permission !== "granted"
+        ) {
+            return;
+        }
+
+        const now = Date.now();
+
+        scheduledExams.forEach(function (exam) {
+
+            const openingTime = Number(exam.opensAt);
+
+            if (!Number.isFinite(openingTime)) {
+                return;
+            }
+
+            const timeRemaining = openingTime - now;
+
+            const reminderKey =
+                "exampro_reminder_" + exam.id;
+
+            const openingKey =
+                "exampro_opening_" + exam.id;
+
+            // Reminder 10 minutes before opening.
+            if (
+                timeRemaining > 0 &&
+                timeRemaining <= 10 * 60 * 1000 &&
+                !sessionStorage.getItem(reminderKey)
+            ) {
+
+                showNotification(
+                    "Upcoming Examination",
+                    exam.title + " opens in 10 minutes.",
+                    reminderKey
+                );
+
+                sessionStorage.setItem(reminderKey, "sent");
+            }
+
+            // Notification when examination opens.
+            if (
+                timeRemaining <= 0 &&
+                !sessionStorage.getItem(openingKey)
+            ) {
+
+                showNotification(
+                    "Examination Available",
+                    exam.title + " is now available. You can start your examination.",
+                    openingKey
+                );
+
+                sessionStorage.setItem(openingKey, "sent");
+            }
+
+        });
+    }
+
+    // Bell click: switch notifications ON or OFF.
+    enableButton.addEventListener("click", async function () {
+
+        // Turn OFF.
+        if (notificationsEnabled) {
+
+            notificationsEnabled = false;
+
+            localStorage.setItem(
+                "exampro_notifications_enabled",
+                "false"
+            );
+
+            updateBell();
+
+            return;
+        }
+
+        // Turn ON.
+        try {
+
+            let permission = Notification.permission;
+
+            if (permission !== "granted") {
+                permission = await Notification.requestPermission();
+            }
+
+            if (permission === "granted") {
+
+                notificationsEnabled = true;
+
+                localStorage.setItem(
+                    "exampro_notifications_enabled",
+                    "true"
+                );
+
+                updateBell();
+
+                checkScheduledExams();
+
+            } else {
+
+                notificationsEnabled = false;
+
+                localStorage.setItem(
+                    "exampro_notifications_enabled",
+                    "false"
+                );
+
+                updateBell();
+
+                alert(
+                    "Please allow browser notifications to receive examination reminders."
+                );
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Notification error:",
+                error
+            );
+
+        }
+
+    });
+
+    // Set initial bell appearance.
+    updateBell();
+
+    // Check every 15 seconds.
+    setInterval(checkScheduledExams, 15000);
+
+});
+</script>
+{% endblock %}

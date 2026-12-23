@@ -1,0 +1,1174 @@
+/* =========================================
+   EXAMPRO THEME SYSTEM
+========================================= */
+
+:root {
+    color-scheme: light;
+
+    --theme-bg: #f5f7fb;
+    --theme-card: #ffffff;
+    --theme-text: #1e293b;
+    --theme-muted: #64748b;
+    --theme-border: #e2e8f0;
+    --theme-input: #ffffff;
+    --theme-hover: #f1f5f9;
+    --theme-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --theme-bg: #111827;
+    --theme-card: #1f2937;
+    --theme-text: #f1f5f9;
+    --theme-muted: #a0aec0;
+    --theme-border: #374151;
+    --theme-input: #273449;
+    --theme-hover: #334155;
+    --theme-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* GLOBAL THEME */
+
+body {
+    background: var(--theme-bg);
+    color: var(--theme-text);
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* MAIN AREAS */
+
+.main-area,
+.page-content {
+    background: var(--theme-bg);
+    color: var(--theme-text);
+}
+
+/* COMMON CARDS */
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .student-table-card,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .profile-card,
+html[data-theme="dark"] .dashboard-card {
+    background: var(--theme-card);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+    box-shadow: var(--theme-shadow);
+}
+
+/* HEADINGS AND TEXT */
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] strong,
+html[data-theme="dark"] label {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] p,
+html[data-theme="dark"] small,
+html[data-theme="dark"] .page-subtitle {
+    color: var(--theme-muted);
+}
+
+/* TABLES */
+
+html[data-theme="dark"] table {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] th {
+    background: #273449;
+    color: #e2e8f0;
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] td {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] tr:hover td {
+    background: var(--theme-hover);
+}
+
+/* INPUTS */
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background: var(--theme-input);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* THEME BUTTON */
+
+.theme-toggle {
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--theme-border);
+    border-radius: 12px;
+    background: var(--theme-card);
+    color: var(--theme-text);
+    font-size: 21px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s ease;
+}
+
+.theme-toggle:hover {
+    background: var(--theme-hover);
+    transform: translateY(-1px);
+}
+
+/* DARK SIDEBAR */
+
+html[data-theme="dark"] .sidebar {
+    background: #172033;
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] .sidebar-heading,
+html[data-theme="dark"] .sidebar span {
+    color: #cbd5e1;
+}
+
+/* TOPBAR AND FOOTER */
+
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .footer {
+    background: var(--theme-card);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+/* LINKS */
+
+html[data-theme="dark"] a {
+    color: #93c5fd;
+}
+
+html[data-theme="dark"] .nav-link.active {
+    color: #ffffff;
+}
+
+/* RESPONSIVE THEME BUTTON */
+
+@media (max-width: 768px) {
+    .theme-toggle {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+/* =========================================
+   EXAMPRO - COMPLETE DASHBOARD DARK MODE
+========================================= */
+
+/* MAIN DASHBOARD CARDS */
+
+html[data-theme="dark"] .content-card,
+html[data-theme="dark"] .analytics-section,
+html[data-theme="dark"] .student-exams-section,
+html[data-theme="dark"] .student-results-section {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* ADMIN WELCOME */
+
+html[data-theme="dark"] .analytics-welcome,
+html[data-theme="dark"] .student-welcome {
+    background: linear-gradient(135deg, #1e293b, #273449) !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .analytics-welcome h2,
+html[data-theme="dark"] .student-welcome h2,
+html[data-theme="dark"] .analytics-welcome p,
+html[data-theme="dark"] .student-welcome p {
+    color: #f1f5f9 !important;
+}
+
+/* STATISTICS */
+
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .analytics-stat-card,
+html[data-theme="dark"] .performance-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border: 1px solid var(--theme-border);
+}
+
+html[data-theme="dark"] .stat-card h3,
+html[data-theme="dark"] .performance-card span,
+html[data-theme="dark"] .stat-number {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .stat-description,
+html[data-theme="dark"] .performance-card small {
+    color: var(--theme-muted) !important;
+}
+
+/* SECTION HEADINGS */
+
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .analytics-section-heading h3,
+html[data-theme="dark"] .table-heading h3 {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .section-description,
+html[data-theme="dark"] .analytics-eyebrow,
+html[data-theme="dark"] .table-count {
+    color: var(--theme-muted) !important;
+}
+
+/* QUICK ACTIONS */
+
+html[data-theme="dark"] .action-card,
+html[data-theme="dark"] .quick-action-card {
+    background: #273449 !important;
+    border: 1px solid var(--theme-border) !important;
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .action-card strong,
+html[data-theme="dark"] .quick-action-card strong {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .action-card span,
+html[data-theme="dark"] .quick-action-card span {
+    color: #a0aec0 !important;
+}
+
+/* CHART AREA */
+
+html[data-theme="dark"] .submission-chart {
+    background: var(--theme-card) !important;
+}
+
+html[data-theme="dark"] .chart-value,
+html[data-theme="dark"] .chart-label,
+html[data-theme="dark"] .chart-footer {
+    color: var(--theme-muted) !important;
+}
+
+/* TABLES */
+
+html[data-theme="dark"] .exam-table {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exam-table th {
+    background: #273449 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .exam-table td {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-table tr:hover td {
+    background: var(--theme-hover) !important;
+}
+
+html[data-theme="dark"] .exam-description {
+    color: var(--theme-muted) !important;
+}
+
+/* STUDENT EXAMINATION CARDS */
+
+html[data-theme="dark"] .student-exam-card {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+    border: 1px solid var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .student-exam-card h3 {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .student-exam-description,
+html[data-theme="dark"] .student-exam-meta,
+html[data-theme="dark"] .exam-ready-label {
+    color: var(--theme-muted) !important;
+}
+
+html[data-theme="dark"] .student-resume-progress {
+    background: #1f2937 !important;
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .student-resume-progress p,
+html[data-theme="dark"] .student-resume-progress strong {
+    color: var(--theme-text) !important;
+}
+
+/* EMPTY STATES */
+
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .student-empty-state,
+html[data-theme="dark"] .student-results-empty {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .empty-state h3,
+html[data-theme="dark"] .student-empty-state h3,
+html[data-theme="dark"] .student-results-empty h3 {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .empty-state p,
+html[data-theme="dark"] .student-empty-state p,
+html[data-theme="dark"] .student-results-empty p {
+    color: var(--theme-muted) !important;
+}
+
+/* NOTIFICATION STATUS */
+
+html[data-theme="dark"] .notification-status {
+    color: var(--theme-muted) !important;
+}
+
+html[data-theme="dark"] .notification-bell-button {
+    background: #273449 !important;
+    color: #f1f5f9 !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* SIDEBAR WORKSPACE AND NEED HELP */
+
+html[data-theme="dark"] .sidebar {
+    background: #172033 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .sidebar-help {
+    background: #273449 !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .sidebar-help strong,
+html[data-theme="dark"] .sidebar-help span {
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .sidebar-heading {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .nav-link {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .nav-link:hover,
+html[data-theme="dark"] .nav-link.active {
+    background: #334155 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .logout-link {
+    color: #fca5a5 !important;
+}
+
+/* GENERAL BORDERS */
+
+html[data-theme="dark"] .table-heading,
+html[data-theme="dark"] .student-exam-footer,
+html[data-theme="dark"] .analytics-section-heading {
+    border-color: var(--theme-border) !important;
+}
+/* =========================================
+   STUDENT PROFILE - DARK MODE
+========================================= */
+
+html[data-theme="dark"] .profile-page {
+    color: var(--theme-text);
+}
+
+/* Profile information card */
+
+html[data-theme="dark"] .profile-card,
+html[data-theme="dark"] .profile-form-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+    box-shadow: var(--theme-shadow);
+}
+
+/* Profile header */
+
+html[data-theme="dark"] .profile-card-header h2,
+html[data-theme="dark"] .profile-section-heading h2 {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .profile-card-header p,
+html[data-theme="dark"] .profile-section-heading p {
+    color: var(--theme-muted) !important;
+}
+
+/* Avatar */
+
+html[data-theme="dark"] .profile-avatar {
+    background: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Personal details */
+
+html[data-theme="dark"] .profile-detail-item {
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .profile-detail-item span {
+    color: var(--theme-muted) !important;
+}
+
+html[data-theme="dark"] .profile-detail-item strong {
+    color: var(--theme-text) !important;
+}
+
+/* Form labels */
+
+html[data-theme="dark"] .profile-form-card label {
+    color: var(--theme-text) !important;
+}
+
+/* Form inputs */
+
+html[data-theme="dark"] .profile-form-card input {
+    background: var(--theme-input) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .profile-form-card input:disabled {
+    background: #1e293b !important;
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .profile-form-card small {
+    color: var(--theme-muted) !important;
+}
+
+/* Save buttons */
+
+html[data-theme="dark"] .profile-save-btn {
+    color: #ffffff;
+}
+/* =========================================
+   EXAMPRO - EXAMINATION INSTRUCTIONS
+   DARK MODE
+========================================= */
+
+html[data-theme="dark"] .exam-instructions-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .instructions-header h2,
+html[data-theme="dark"] .instructions-body h3,
+html[data-theme="dark"] .instruction-item strong {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .instructions-header p,
+html[data-theme="dark"] .instruction-item p,
+html[data-theme="dark"] .instruction-stat span {
+    color: var(--theme-muted) !important;
+}
+
+html[data-theme="dark"] .instructions-eyebrow {
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .instructions-icon,
+html[data-theme="dark"] .instruction-stat-icon {
+    background: #334155 !important;
+    color: #bfdbfe !important;
+}
+
+html[data-theme="dark"] .instruction-stat {
+    background: #273449 !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .instruction-item {
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .instruction-number {
+    background: #334155 !important;
+    color: #bfdbfe !important;
+}
+
+html[data-theme="dark"] .instructions-notice {
+    background: #273449 !important;
+    border-color: #475569 !important;
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .instructions-notice p {
+    color: #cbd5e1 !important;
+}
+
+
+/* =========================================
+   EXAMPRO - TAKING EXAM
+   DARK MODE
+========================================= */
+
+/* Main workspace */
+
+html[data-theme="dark"] .exam-workspace {
+    color: var(--theme-text);
+}
+
+/* Top bar and timer */
+
+html[data-theme="dark"] .exam-topbar,
+html[data-theme="dark"] .exam-timer {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-timer small {
+    color: var(--theme-muted) !important;
+}
+
+html[data-theme="dark"] .exam-timer strong {
+    color: var(--theme-text) !important;
+}
+
+/* Progress */
+
+html[data-theme="dark"] .exam-progress-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-progress-heading strong,
+html[data-theme="dark"] .exam-progress-heading span {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exam-progress-track {
+    background: #334155 !important;
+}
+
+/* Question cards */
+
+html[data-theme="dark"] .exam-question-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-question-heading h3,
+html[data-theme="dark"] .exam-question-review-row h3 {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exam-question-number {
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .exam-question-marks {
+    background: #334155 !important;
+    color: #bfdbfe !important;
+}
+
+/* Answer options */
+
+html[data-theme="dark"] .exam-option {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-option:hover {
+    background: #334155 !important;
+}
+
+html[data-theme="dark"] .exam-option-text {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exam-option-letter {
+    background: #475569 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .exam-option:has(input:checked) {
+    background: #1e3a5f !important;
+    border-color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .exam-option:has(input:checked) .exam-option-text {
+    color: #f1f5f9 !important;
+}
+
+/* Question navigation */
+
+html[data-theme="dark"] .exam-question-footer {
+    border-color: var(--theme-border) !important;
+    color: var(--theme-muted) !important;
+}
+
+html[data-theme="dark"] .exam-nav-button {
+    background: #334155 !important;
+    color: #f1f5f9 !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-nav-button:hover {
+    background: #475569 !important;
+}
+
+/* Sidebar */
+
+html[data-theme="dark"] .exam-sidebar-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-sidebar-card h3,
+html[data-theme="dark"] .exam-guidance-card strong {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exam-sidebar-description,
+html[data-theme="dark"] .exam-guidance-card p {
+    color: var(--theme-muted) !important;
+}
+
+/* Question palette */
+
+html[data-theme="dark"] .exam-question-jump.not-visited,
+html[data-theme="dark"] .exam-question-jump.unanswered {
+    background: #334155 !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+}
+
+html[data-theme="dark"] .exam-question-jump.current {
+    border-color: #60a5fa !important;
+}
+
+html[data-theme="dark"] .exam-legend {
+    color: var(--theme-muted) !important;
+}
+
+/* Save status */
+
+html[data-theme="dark"] .exam-save-status {
+    background: var(--theme-card) !important;
+    border-color: var(--theme-border) !important;
+    color: var(--theme-text) !important;
+}
+
+/* Guidance */
+
+html[data-theme="dark"] .exam-guidance-card {
+    background: var(--theme-card) !important;
+}
+
+/* Submission card */
+
+html[data-theme="dark"] .exam-submit-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-submit-card strong {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exam-submit-card p {
+    color: var(--theme-muted) !important;
+}
+
+/* Review and confirmation overlays */
+
+html[data-theme="dark"] .exam-confirm-overlay {
+    background: rgba(0, 0, 0, 0.75) !important;
+}
+
+html[data-theme="dark"] .exam-confirm-dialog {
+    background: #1f2937 !important;
+    color: var(--theme-text) !important;
+    border: 1px solid var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-confirm-dialog h3 {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exam-confirm-dialog p {
+    color: var(--theme-muted) !important;
+}
+
+/* Review summary */
+
+html[data-theme="dark"] .exam-review-summary {
+    background: #273449 !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-review-stat strong {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exam-review-stat span {
+    color: var(--theme-muted) !important;
+}
+
+html[data-theme="dark"] .exam-review-item {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-review-item-number {
+    background: #475569 !important;
+    color: #f1f5f9 !important;
+}
+
+/* Review buttons */
+
+html[data-theme="dark"] .exam-review-button {
+    background: #334155 !important;
+    color: #e2e8f0 !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exam-review-button.marked {
+    background: #713f12 !important;
+    color: #fde68a !important;
+}
+
+/* Confirmation buttons */
+
+html[data-theme="dark"] .exam-cancel-button {
+    background: #334155 !important;
+    color: #f1f5f9 !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* =========================================
+   EXAMPRO - QUESTION MANAGEMENT
+   DARK MODE
+========================================= */
+
+/* Question cards and content */
+
+html[data-theme="dark"] .question-card,
+html[data-theme="dark"] .content-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* Form groups */
+
+html[data-theme="dark"] .form-group label {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group textarea,
+html[data-theme="dark"] .form-group select {
+    background: var(--theme-input) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .form-group input:focus,
+html[data-theme="dark"] .form-group textarea:focus,
+html[data-theme="dark"] .form-group select:focus {
+    border-color: #60a5fa !important;
+    outline: none;
+}
+
+html[data-theme="dark"] .form-group input::placeholder,
+html[data-theme="dark"] .form-group textarea::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* Radio options */
+
+html[data-theme="dark"] .radio-options {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .radio-options label {
+    background: #273449;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .radio-options input[type="radio"] {
+    accent-color: #60a5fa;
+}
+
+/* Question options */
+
+html[data-theme="dark"] .question-options > div {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .question-options strong {
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .question-options .correct-option {
+    background: #123d32 !important;
+    color: #bbf7d0 !important;
+    border-color: #15803d !important;
+}
+
+html[data-theme="dark"] .correct-option strong {
+    color: #86efac !important;
+}
+
+/* Explanation editor */
+
+html[data-theme="dark"] .explanation-editor {
+    background: transparent;
+}
+
+html[data-theme="dark"] .explanation-editor-heading label {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .explanation-icon {
+    color: #fbbf24 !important;
+}
+
+html[data-theme="dark"] .explanation-help {
+    color: var(--theme-muted) !important;
+}
+
+html[data-theme="dark"] .explanation-example {
+    background: #273449 !important;
+    color: #cbd5e1 !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .explanation-example strong {
+    color: #fbbf24 !important;
+}
+
+/* Form actions */
+
+html[data-theme="dark"] .form-actions {
+    border-color: var(--theme-border) !important;
+}
+
+/* Empty question state */
+
+html[data-theme="dark"] .empty-state {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .empty-state h3 {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .empty-state p {
+    color: var(--theme-muted) !important;
+}
+
+/* Question action buttons */
+
+html[data-theme="dark"] .btn-secondary {
+    background: #334155;
+    color: #e2e8f0;
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .btn-secondary:hover {
+    background: #475569;
+    color: #ffffff;
+}
+
+/* Preserve readable danger button */
+
+html[data-theme="dark"] .btn-danger {
+    color: #ffffff !important;
+}
+/* =========================================
+   EXAMPRO - EXAMINATION MANAGEMENT
+   DARK MODE
+========================================= */
+
+/* Examination cards and containers */
+
+html[data-theme="dark"] .exam-card,
+html[data-theme="dark"] .examination-card,
+html[data-theme="dark"] .exam-form,
+html[data-theme="dark"] .content-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* Form labels */
+
+html[data-theme="dark"] .form-group label,
+html[data-theme="dark"] .form-label {
+    color: var(--theme-text) !important;
+}
+
+/* Form inputs */
+
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group textarea,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .form-control {
+    background: var(--theme-input) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* Input focus */
+
+html[data-theme="dark"] .form-group input:focus,
+html[data-theme="dark"] .form-group textarea:focus,
+html[data-theme="dark"] .form-group select:focus,
+html[data-theme="dark"] .form-control:focus {
+    border-color: #60a5fa !important;
+    outline: none;
+}
+
+/* Placeholder text */
+
+html[data-theme="dark"] .form-group input::placeholder,
+html[data-theme="dark"] .form-group textarea::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* Help text and descriptions */
+
+html[data-theme="dark"] .form-text,
+html[data-theme="dark"] .help-text,
+html[data-theme="dark"] .form-help,
+html[data-theme="dark"] .field-description {
+    color: var(--theme-muted) !important;
+}
+
+/* Examination table */
+
+html[data-theme="dark"] .exams-table,
+html[data-theme="dark"] .exams-table th,
+html[data-theme="dark"] .exams-table td {
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .exams-table th {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .exams-table td {
+    color: var(--theme-text) !important;
+}
+
+/* Schedule and duration information */
+
+html[data-theme="dark"] .schedule-info,
+html[data-theme="dark"] .exam-details,
+html[data-theme="dark"] .exam-info {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* Form sections */
+
+html[data-theme="dark"] .form-section,
+html[data-theme="dark"] .exam-form-section {
+    border-color: var(--theme-border) !important;
+}
+
+/* Form action area */
+
+html[data-theme="dark"] .form-actions {
+    border-color: var(--theme-border) !important;
+}
+
+/* Secondary buttons */
+
+html[data-theme="dark"] .btn-secondary {
+    background: #334155;
+    color: #e2e8f0;
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .btn-secondary:hover {
+    background: #475569;
+    color: #ffffff;
+}
+
+/* Empty states */
+
+html[data-theme="dark"] .empty-state {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .empty-state h3 {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .empty-state p {
+    color: var(--theme-muted) !important;
+}
+
+/* Preserve readable action buttons */
+
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-danger,
+html[data-theme="dark"] .btn-success {
+    color: #ffffff !important;
+}
+/* =========================================
+   EXAMPRO - RESULTS MANAGEMENT
+   DARK MODE
+========================================= */
+
+/* Result cards and containers */
+
+html[data-theme="dark"] .result-card,
+html[data-theme="dark"] .results-card,
+html[data-theme="dark"] .result-summary,
+html[data-theme="dark"] .content-card {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* Results tables */
+
+html[data-theme="dark"] .results-table,
+html[data-theme="dark"] .results-table th,
+html[data-theme="dark"] .results-table td {
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .results-table th {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .results-table td {
+    color: var(--theme-text) !important;
+}
+
+/* Result headings and text */
+
+html[data-theme="dark"] .result-card h2,
+html[data-theme="dark"] .result-card h3,
+html[data-theme="dark"] .result-card p,
+html[data-theme="dark"] .result-summary h2,
+html[data-theme="dark"] .result-summary h3 {
+    color: var(--theme-text) !important;
+}
+
+/* Performance and score information */
+
+html[data-theme="dark"] .score-card,
+html[data-theme="dark"] .performance-card,
+html[data-theme="dark"] .percentage-card {
+    background: #273449 !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* Filters and search fields */
+
+html[data-theme="dark"] .filter-section,
+html[data-theme="dark"] .search-section {
+    background: var(--theme-card) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .filter-section input,
+html[data-theme="dark"] .filter-section select,
+html[data-theme="dark"] .search-section input {
+    background: var(--theme-input) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+/* Muted information */
+
+html[data-theme="dark"] .result-card small,
+html[data-theme="dark"] .result-summary small,
+html[data-theme="dark"] .result-muted {
+    color: var(--theme-muted) !important;
+}
+
+/* Empty results */
+
+html[data-theme="dark"] .empty-state {
+    background: var(--theme-card) !important;
+    color: var(--theme-text) !important;
+    border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .empty-state h3 {
+    color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .empty-state p {
+    color: var(--theme-muted) !important;
+}
+
+/* Buttons */
+
+html[data-theme="dark"] .btn-secondary {
+    background: #334155;
+    color: #e2e8f0;
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .btn-secondary:hover {
+    background: #475569;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .btn-danger,
+html[data-theme="dark"] .btn-success {
+    color: #ffffff !important;
+}

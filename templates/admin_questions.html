@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block title %}Question Management | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Question Management{% endblock %}
+
+{% block page_heading %}Question Management{% endblock %}
+
+{% block page_subtitle %}
+Choose an examination to create and organize its questions.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+    <h2>Build Better Assessments ✦</h2>
+    <p>
+        Manage your MCQ question bank, organize examination content
+        and configure the correct answers for every question.
+    </p>
+</div>
+
+
+<div class="content-card">
+
+    <div class="table-heading">
+        <div>
+            <h3 class="section-title">Your Examinations</h3>
+            <p class="section-description">
+                Select an examination to manage its questions.
+            </p>
+        </div>
+
+        <span class="table-count">
+            {{ exams|length }} Examinations
+        </span>
+    </div>
+
+
+    {% if exams %}
+
+        <div class="exam-selection-list">
+
+            {% for exam in exams %}
+
+                <div class="exam-selection-card">
+
+                    <div class="exam-selection-icon">▤</div>
+
+                    <div class="exam-selection-info">
+
+                        <h3>{{ exam.title }}</h3>
+
+                        <p>
+                            {{ exam.description or "No description available." }}
+                        </p>
+
+                        <div class="exam-meta">
+                            <span>◷ {{ exam.duration }} minutes</span>
+                            <span>✎ {{ exam.questions|length }} questions</span>
+
+                            {% if exam.is_active %}
+                                <span class="status active">Active</span>
+                            {% else %}
+                                <span class="status inactive">Inactive</span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <a
+                        href="{{ url_for('manage_questions', exam_id=exam.id) }}"
+                        class="primary-button"
+                    >
+                        Manage Questions →
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <h3>No examinations available</h3>
+            <p>Create an examination before adding questions.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

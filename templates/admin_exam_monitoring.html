@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Monitoring | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Exam Monitoring{% endblock %}
+
+{% block page_heading %}Exam Monitoring{% endblock %}
+
+{% block page_subtitle %}
+Track completed, live, and pending students for this examination.
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .monitoring-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        color: var(--text-primary);
+    }
+
+    .monitoring-exam-info {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 22px;
+    }
+
+    .monitoring-exam-info h3 {
+        margin: 0 0 8px;
+        color: var(--text-primary);
+    }
+
+    .monitoring-exam-info p {
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .monitoring-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .monitoring-stat {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .monitoring-stat span {
+        display: block;
+        color: var(--text-secondary);
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .monitoring-stat strong {
+        color: var(--text-primary);
+        font-size: 28px;
+    }
+
+    .monitoring-section {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .monitoring-section-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .monitoring-section-header h3 {
+        margin: 0;
+        color: var(--text-primary);
+        font-size: 16px;
+    }
+
+    .monitoring-count {
+        background: var(--hover-bg);
+        color: var(--text-primary);
+        border-radius: 20px;
+        padding: 5px 11px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .monitoring-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .monitoring-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+    }
+
+    .monitoring-table th,
+    .monitoring-table td {
+        padding: 14px 18px;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 13px;
+    }
+
+    .monitoring-table th {
+        color: var(--text-secondary);
+        font-weight: 600;
+        background: var(--hover-bg);
+    }
+
+    .monitoring-table td {
+        color: var(--text-primary);
+        background: var(--card-bg);
+    }
+
+    .monitoring-table td strong {
+        color: var(--text-primary);
+    }
+
+    .monitoring-table td small {
+        color: var(--text-secondary);
+    }
+
+    .monitoring-table tbody tr:hover td {
+        background: var(--hover-bg);
+    }
+
+    .monitoring-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .monitoring-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-passed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-failed {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-live {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    /* VIEW RESULT BUTTON */
+
+    .view-result-btn {
+        display: inline-block;
+        padding: 8px 13px;
+        background: var(--primary-color);
+        color: white !important;
+        text-decoration: none;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: opacity 0.2s ease;
+    }
+
+    .view-result-btn:hover {
+        opacity: 0.85;
+    }
+
+    .monitoring-empty {
+        padding: 30px 20px;
+        text-align: center;
+        color: var(--text-secondary);
+        font-size: 13px;
+        background: var(--card-bg);
+    }
+
+    .monitoring-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        color: var(--primary-color);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .monitoring-back:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 700px) {
+        .monitoring-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .monitoring-section-header {
+            padding: 15px;
+        }
+
+        .monitoring-exam-info {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="monitoring-page">
+
+    <a href="{{ url_for('dashboard') }}" class="monitoring-back">
+        ← Back to Dashboard
+    </a>
+
+    <!-- EXAM INFORMATION -->
+
+    <div class="monitoring-exam-info">
+        <h3>{{ exam.title }}</h3>
+
+        <p>Examination ID: #{{ exam.id }}</p>
+
+        <p style="margin-top: 8px;">
+            Passing Percentage: 50%
+        </p>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="monitoring-stats">
+
+        <div class="monitoring-stat">
+            <span>Completed Students</span>
+            <strong>{{ completed_students|length }}</strong>
+        </div>
+
+        <div class="monitoring-stat">
+            <span>Live Students</span>
+            <strong>{{ live_students|length }}</strong>
+        </div>
+
+        <div class="monitoring-stat">
+            <span>Pending Students</span>
+            <strong>{{ pending_students|length }}</strong>
+        </div>
+
+    </div>
+
+    <!-- COMPLETED STUDENTS -->
+
+    <div class="monitoring-section">
+
+        <div class="monitoring-section-header">
+            <h3>Completed Students</h3>
+
+            <span class="monitoring-count">
+                {{ completed_students|length }}
+            </span>
+        </div>
+
+        {% if completed_students %}
+
+        <div class="monitoring-table-wrapper">
+
+            <table class="monitoring-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Submission Date</th>
+                        <th>Result</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in completed_students %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ item.student.name }}</strong>
+                            <br>
+                            <small>{{ item.student.email }}</small>
+                        </td>
+
+                        <td>
+                            {{ item.score }} / {{ item.total_marks }}
+                        </td>
+
+                        <td>
+                            {{ item.percentage }}%
+                        </td>
+
+                        <td>
+                            {% if item.submitted_at %}
+                            {{ item.submitted_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.status == "Passed" %}
+                            <span class="monitoring-status status-passed">
+                                Passed
+                            </span>
+                            {% else %}
+                            <span class="monitoring-status status-failed">
+                                Failed
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if item.attempt_id %}
+                            <a href="{{ url_for('exam_result', attempt_id=item.attempt_id) }}" class="view-result-btn">
+                                View Result
+                            </a>
+                            {% else %}
+                            <span>Unavailable</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="monitoring-empty">
+            No students have completed this examination yet.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- LIVE STUDENTS -->
+
+    <div class="monitoring-section">
+
+        <div class="monitoring-section-header">
+            <h3>Live Examination</h3>
+
+            <span class="monitoring-count">
+                {{ live_students|length }}
+            </span>
+        </div>
+
+        {% if live_students %}
+
+        <div class="monitoring-table-wrapper">
+
+            <table class="monitoring-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Started At</th>
+                        <th>Expires At</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in live_students %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ item.student.name }}</strong>
+                            <br>
+                            <small>{{ item.student.email }}</small>
+                        </td>
+
+                        <td>
+                            {{ item.attempt.started_at.strftime('%d %b %Y, %I:%M %p') }}
+                        </td>
+
+                        <td>
+                            {{ item.attempt.expires_at.strftime('%d %b %Y, %I:%M %p') }}
+                        </td>
+
+                        <td>
+                            <span class="monitoring-status status-live">
+                                In Progress
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="monitoring-empty">
+            No students are currently taking this examination.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- PENDING STUDENTS -->
+
+    <div class="monitoring-section">
+
+        <div class="monitoring-section-header">
+            <h3>Pending Students</h3>
+
+            <span class="monitoring-count">
+                {{ pending_students|length }}
+            </span>
+        </div>
+
+        {% if pending_students %}
+
+        <div class="monitoring-table-wrapper">
+
+            <table class="monitoring-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for student in pending_students %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ student.name }}</strong>
+                        </td>
+
+                        <td>
+                            {{ student.email }}
+                        </td>
+
+                        <td>
+                            <span class="monitoring-status status-pending">
+                                Not Attempted
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="monitoring-empty">
+            All active students have attempted this examination.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

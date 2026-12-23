@@ -1,0 +1,493 @@
+
+{% extends "base.html" %}
+
+{% block title %}Exam Results | ExamPro{% endblock %}
+
+{% block breadcrumb %}Student / Exam Results{% endblock %}
+
+{% block page_heading %}Your Exam Results{% endblock %}
+
+{% block page_subtitle %}
+Review your performance and understand every answer.
+{% endblock %}
+
+{% block content %}
+
+<div class="result-page">
+
+    <!-- RESULT HERO -->
+
+    <div class="result-hero">
+        <div class="result-hero-icon">🏆</div>
+        <h2>Exam Completed!</h2>
+        <p>Your examination has been submitted successfully.</p>
+    </div>
+
+    <!-- SCORE CARD -->
+
+    <div class="result-score-card">
+
+        <span class="result-label">YOUR SCORE</span>
+
+        <div class="result-score">
+            {{ result.score }}
+            <span>/ {{ result.total_marks }}</span>
+        </div>
+
+        <div class="result-percentage">
+            {% if result.total_marks > 0 %}
+                {{ "%.1f"|format((result.score / result.total_marks) * 100) }}%
+            {% else %}
+                0%
+            {% endif %}
+        </div>
+
+        <p>Overall Performance</p>
+
+    </div>
+
+    <!-- RESULT DETAILS -->
+
+    <div class="result-details">
+
+        <div class="result-detail-card">
+            <span class="result-detail-icon">📝</span>
+            <h3>{{ result.total_marks }}</h3>
+            <p>Total Marks</p>
+        </div>
+
+        <div class="result-detail-card">
+            <span class="result-detail-icon">⭐</span>
+            <h3>{{ result.score }}</h3>
+            <p>Marks Obtained</p>
+        </div>
+
+        <div class="result-detail-card">
+            <span class="result-detail-icon">📅</span>
+            <h3>
+                {{ result.submitted_at.strftime('%d %b %Y') if result.submitted_at else 'N/A' }}
+            </h3>
+            <p>Submission Date</p>
+        </div>
+
+    </div>
+
+    <!-- PERFORMANCE FEEDBACK -->
+
+    <div class="result-feedback">
+
+        <h3>Performance Feedback</h3>
+
+        {% if result.total_marks > 0 %}
+
+            {% set percentage = (result.score / result.total_marks) * 100 %}
+
+            {% if percentage >= 90 %}
+
+                <div class="feedback-message excellent">
+                    <span>🌟</span>
+                    <div>
+                        <strong>Outstanding Performance!</strong>
+                        <p>
+                            Excellent work! You have demonstrated
+                            a strong understanding of the subject.
+                        </p>
+                    </div>
+                </div>
+
+            {% elif percentage >= 75 %}
+
+                <div class="feedback-message good">
+                    <span>👏</span>
+                    <div>
+                        <strong>Great Job!</strong>
+                        <p>
+                            You performed very well. Keep practising
+                            to reach the next level.
+                        </p>
+                    </div>
+                </div>
+
+            {% elif percentage >= 50 %}
+
+                <div class="feedback-message average">
+                    <span>💪</span>
+                    <div>
+                        <strong>Good Effort!</strong>
+                        <p>
+                            You have a good foundation. Review the
+                            topics where you need improvement.
+                        </p>
+                    </div>
+                </div>
+
+            {% else %}
+
+                <div class="feedback-message improve">
+                    <span>📚</span>
+                    <div>
+                        <strong>Keep Learning!</strong>
+                        <p>
+                            Revise the concepts and practise more
+                            questions to improve your score.
+                        </p>
+                    </div>
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>No marks were available for this examination.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- QUESTION PERFORMANCE SUMMARY -->
+
+    <div class="answer-review-section">
+
+        <div class="answer-review-heading">
+            <div>
+                <span class="review-eyebrow">LEARNING ANALYSIS</span>
+
+                <h2>Question-wise Review</h2>
+
+                <p>
+                    Understand your answers and learn from every question.
+                </p>
+            </div>
+
+            <div class="review-total">
+                <strong>{{ total_questions }}</strong>
+                <span>Total Questions</span>
+            </div>
+        </div>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="answer-summary-grid">
+
+            <div class="answer-summary-card correct-summary">
+                <span class="summary-icon">✓</span>
+
+                <div>
+                    <strong>{{ correct_count }}</strong>
+                    <span>Correct Answers</span>
+                </div>
+            </div>
+
+            <div class="answer-summary-card wrong-summary">
+                <span class="summary-icon">✕</span>
+
+                <div>
+                    <strong>{{ wrong_count }}</strong>
+                    <span>Wrong Answers</span>
+                </div>
+            </div>
+
+            <div class="answer-summary-card unanswered-summary">
+                <span class="summary-icon">—</span>
+
+                <div>
+                    <strong>{{ unanswered_count }}</strong>
+                    <span>Unanswered</span>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- FILTER BUTTONS -->
+
+        <div class="answer-filter-section">
+
+            <div>
+                <h3>Review Your Answers</h3>
+                <p>Choose a category to filter the questions.</p>
+            </div>
+
+            <div class="answer-filter-buttons">
+
+                <button
+                    type="button"
+                    class="answer-filter active"
+                    data-filter="all"
+                >
+                    All <span>{{ total_questions }}</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="answer-filter"
+                    data-filter="correct"
+                >
+                    Correct <span>{{ correct_count }}</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="answer-filter"
+                    data-filter="wrong"
+                >
+                    Incorrect <span>{{ wrong_count }}</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="answer-filter"
+                    data-filter="unanswered"
+                >
+                    Unanswered <span>{{ unanswered_count }}</span>
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- QUESTION CARDS -->
+
+        <div class="answer-review-list">
+
+            {% for item in question_analysis %}
+
+            <div
+                class="answer-review-card {{ item.status }}-answer-card"
+                data-status="{{ item.status }}"
+            >
+
+                <!-- QUESTION HEADER -->
+
+                <div class="review-question-header">
+
+                    <div class="review-question-number">
+                        Question {{ item.number }}
+                    </div>
+
+                    <div class="review-status status-{{ item.status }}">
+
+                        {% if item.status == "correct" %}
+                            ✓ Correct Answer
+
+                        {% elif item.status == "wrong" %}
+                            ✕ Incorrect Answer
+
+                        {% else %}
+                            — Not Answered
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUESTION TEXT -->
+
+                <div class="review-question-content">
+
+                    <h3>{{ item.question.question_text }}</h3>
+
+                    <span class="question-marks">
+                        {{ item.marks_awarded }} / {{ item.marks }} marks
+                    </span>
+
+                </div>
+
+
+                <!-- OPTIONS -->
+
+                <div class="review-options">
+
+                    {% for option in ["A", "B", "C", "D"] %}
+
+                        {% set option_text = item.question["option_" ~ option|lower] %}
+
+                        {% set is_correct_option = option == item.correct_option %}
+
+                        {% set is_selected_option = option == item.selected_option %}
+
+                        <div class="
+                            review-option
+
+                            {% if is_correct_option %}
+                                review-option-correct
+                            {% endif %}
+
+                            {% if is_selected_option and not is_correct_option %}
+                                review-option-wrong
+                            {% endif %}
+                        ">
+
+                            <span class="review-option-letter">
+                                {{ option }}
+                            </span>
+
+                            <span class="review-option-text">
+                                {{ option_text }}
+                            </span>
+
+                            <span class="review-option-indicator">
+
+                                {% if is_correct_option %}
+                                    ✓ Correct Answer
+
+                                {% elif is_selected_option %}
+                                    ✕ Your Answer
+
+                                {% endif %}
+
+                            </span>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- ANSWER INFORMATION -->
+
+                <div class="review-answer-details">
+
+                    <div class="review-answer-row">
+
+                        <span class="answer-detail-label">
+                            Your Answer
+                        </span>
+
+                        {% if item.selected_option %}
+
+                            <span class="
+                                answer-detail-value
+                                {% if item.is_correct %}
+                                    answer-correct-text
+                                {% else %}
+                                    answer-wrong-text
+                                {% endif %}
+                            ">
+                                {{ item.selected_option }}.
+                                {{ item.selected_text }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="answer-detail-value answer-unanswered-text">
+                                Not answered
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="review-answer-row">
+
+                        <span class="answer-detail-label">
+                            Correct Answer
+                        </span>
+
+                        <span class="answer-detail-value answer-correct-text">
+                            {{ item.correct_option }}.
+                            {{ item.correct_text }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EXPLANATION -->
+
+                <div class="answer-explanation">
+
+                    <div class="explanation-heading">
+                        <span>💡</span>
+                        <strong>Understanding the Answer</strong>
+                    </div>
+
+                    <div class="explanation-content">
+                        {{ item.explanation }}
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="no-answer-review">
+                <span>📋</span>
+                <h3>No questions available</h3>
+                <p>There are no questions to review for this examination.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTIONS -->
+
+    <div class="result-actions">
+
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- ANSWER FILTER JAVASCRIPT -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const filterButtons = document.querySelectorAll(".answer-filter");
+
+    const questionCards = document.querySelectorAll(
+        ".answer-review-card"
+    );
+
+    filterButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const filter = this.dataset.filter;
+
+            filterButtons.forEach(function (btn) {
+                btn.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            questionCards.forEach(function (card) {
+
+                const status = card.dataset.status;
+
+                if (filter === "all" || filter === status) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+
+            });
+
+        });
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

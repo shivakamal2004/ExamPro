@@ -1,0 +1,213 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Exams | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Manage Exams{% endblock %}
+
+{% block page_heading %}Manage Examinations{% endblock %}
+
+{% block page_subtitle %}
+View and manage all examinations on your platform.
+{% endblock %}
+
+{% block content %}
+
+<div class="student-management-page">
+
+    <div class="student-management-header">
+
+        <div>
+            <h2>All Examinations</h2>
+            <p>Manage your examination records and monitor activity.</p>
+        </div>
+
+        <div class="student-count-badge">
+            {{ exam_data|length }} Exams
+        </div>
+
+    </div>
+
+    {% if exam_data %}
+
+    <div class="student-table-card">
+
+        <div class="table-responsive">
+
+            <table class="student-management-table">
+
+                <thead>
+                    <tr>
+                        <th>Examination</th>
+                        <th>Duration</th>
+                        <th>Questions</th>
+                        <th>Submissions</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in exam_data %}
+
+                    {% set exam = item.exam %}
+
+                    <tr>
+
+                        <!-- EXAMINATION -->
+                        <td>
+                            <div class="student-identity">
+
+                                <div class="student-avatar">
+                                    {{ exam.title[:1]|upper }}
+                                </div>
+
+                                <div>
+                                    <strong>{{ exam.title }}</strong>
+                                    <small>Exam ID: #{{ exam.id }}</small>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <!-- DURATION -->
+                        <td>
+                            {{ exam.duration }} minutes
+                        </td>
+
+                        <!-- QUESTIONS -->
+                        <td>
+                            {{ item.question_count }}
+                        </td>
+
+                        <!-- SUBMISSIONS -->
+                        <td>
+                            {{ item.result_count }}
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+                            {% if exam.is_active %}
+                                <span class="student-role-badge">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="student-role-badge inactive">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- CREATED DATE -->
+                        <td>
+                            {{ exam.created_at.strftime('%d %b %Y') if exam.created_at else 'N/A' }}
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td>
+
+                            <div class="exam-action-buttons">
+
+                                <!-- MONITOR -->
+                                <a
+                                    href="{{ url_for('admin_exam_monitoring', exam_id=exam.id) }}"
+                                    class="student-view-btn"
+                                >
+                                    Monitor
+                                </a>
+
+                                <!-- EDIT -->
+                                <a
+                                    href="{{ url_for('edit_exam', exam_id=exam.id) }}"
+                                    class="student-view-btn"
+                                >
+                                    Edit
+                                </a>
+
+                                <!-- ACTIVATE / DEACTIVATE -->
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('toggle_exam_status', exam_id=exam.id) }}"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="exam-toggle-btn"
+                                    >
+                                        {% if exam.is_active %}
+                                            Deactivate
+                                        {% else %}
+                                            Activate
+                                        {% endif %}
+                                    </button>
+
+                                </form>
+
+                                <!-- DELETE -->
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('delete_exam', exam_id=exam.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to delete this examination? This action cannot be undone.');"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="exam-delete-btn"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="student-table-card">
+
+        <div class="empty-state">
+            <h3>No examinations found</h3>
+            <p>Create your first examination to get started.</p>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<style>
+.exam-action-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.exam-action-buttons form {
+    margin: 0;
+}
+
+.exam-action-buttons a,
+.exam-action-buttons button {
+    white-space: nowrap;
+}
+</style>
+
+{% endblock %}

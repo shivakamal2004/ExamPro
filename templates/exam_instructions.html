@@ -1,0 +1,167 @@
+
+{% extends "base.html" %}
+
+{% block title %}Exam Instructions | ExamPro{% endblock %}
+
+{% block breadcrumb %}Student / Examination / Instructions{% endblock %}
+
+{% block page_heading %}Examination Instructions{% endblock %}
+
+{% block page_subtitle %}
+Please read the instructions carefully before beginning.
+{% endblock %}
+
+{% block content %}
+
+<div class="content-card exam-instructions-card">
+
+    <div class="instructions-header">
+        <div class="instructions-icon">📝</div>
+
+        <div>
+            <span class="instructions-eyebrow">
+                YOUR UPCOMING EXAMINATION
+            </span>
+
+            <h2>{{ exam.title }}</h2>
+
+            <p>
+                {{ exam.description or "Complete this examination to test your knowledge." }}
+            </p>
+        </div>
+    </div>
+
+    <div class="instructions-stats">
+
+        <div class="instruction-stat">
+            <span class="instruction-stat-icon">◷</span>
+
+            <div>
+                <strong>{{ exam.duration }} Minutes</strong>
+                <span>Exam duration</span>
+            </div>
+        </div>
+
+        <div class="instruction-stat">
+            <span class="instruction-stat-icon">☰</span>
+
+            <div>
+                <strong>{{ question_count }} Questions</strong>
+                <span>Total questions</span>
+            </div>
+        </div>
+
+        <div class="instruction-stat">
+            <span class="instruction-stat-icon">✓</span>
+
+            <div>
+                <strong>MCQ Format</strong>
+                <span>Multiple choice</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="instructions-body">
+
+        <h3>Important Instructions</h3>
+
+        <div class="instruction-item">
+            <span class="instruction-number">01</span>
+
+            <div>
+                <strong>Time Limit</strong>
+
+                <p>
+                    You will have {{ exam.duration }} minutes to complete the examination.
+                </p>
+            </div>
+        </div>
+
+        <div class="instruction-item">
+            <span class="instruction-number">02</span>
+
+            <div>
+                <strong>Answer All Questions</strong>
+
+                <p>
+                    Read each question carefully and select the most appropriate answer.
+                </p>
+            </div>
+        </div>
+
+        <div class="instruction-item">
+            <span class="instruction-number">03</span>
+
+            <div>
+                <strong>Manage Your Time</strong>
+
+                <p>
+                    Keep track of your remaining time and complete the examination before the deadline.
+                </p>
+            </div>
+        </div>
+
+        <div class="instruction-item">
+            <span class="instruction-number">04</span>
+
+            <div>
+                <strong>Review Your Answers</strong>
+
+                <p>
+                    Review your selected answers before submitting your examination.
+                </p>
+            </div>
+        </div>
+
+        <div class="instruction-item">
+            <span class="instruction-number">05</span>
+
+            <div>
+                <strong>Final Submission</strong>
+
+                <p>
+                    Once submitted, your answers will be evaluated automatically.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="instructions-notice">
+        <span>ⓘ</span>
+
+        <p>
+            Make sure you are ready before beginning.
+            Your examination timer will start when you begin the examination.
+        </p>
+    </div>
+
+    <div class="instructions-actions">
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="btn-secondary"
+        >
+            ← Back to Dashboard
+        </a>
+
+        <form
+            method="POST"
+            action="{{ url_for('start_exam', exam_id=exam.id) }}"
+        >
+
+            <button
+                type="submit"
+                class="btn-primary"
+            >
+                Begin Examination →
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

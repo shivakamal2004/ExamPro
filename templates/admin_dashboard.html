@@ -1,0 +1,506 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Analytics Overview{% endblock %}
+
+{% block page_heading %}Admin Dashboard{% endblock %}
+
+{% block page_subtitle %}
+Monitor examinations, student activity and academic performance.
+{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME BANNER -->
+<div class="welcome-banner analytics-welcome">
+
+    <div>
+        <span class="analytics-eyebrow">EXAMPRO ADMINISTRATION</span>
+
+        <h2>Welcome back, {{ current_user.name }}! 👋</h2>
+
+        <p>
+            Here's your platform overview. Track student participation,
+            monitor examination performance and manage your assessments.
+        </p>
+    </div>
+
+    <div class="welcome-decoration">
+        <span>📊</span>
+    </div>
+
+</div>
+
+
+<!-- PLATFORM STATISTICS -->
+<div class="stats-grid analytics-stats">
+
+    <div class="stat-card analytics-stat-card">
+        <div class="analytics-card-top">
+            <h3>Total Students</h3>
+            <span class="analytics-icon purple">♙</span>
+        </div>
+
+        <div class="stat-number">{{ total_students }}</div>
+
+        <div class="stat-description">
+            Registered student accounts
+        </div>
+    </div>
+
+
+    <div class="stat-card analytics-stat-card">
+        <div class="analytics-card-top">
+            <h3>Total Examinations</h3>
+            <span class="analytics-icon blue">▤</span>
+        </div>
+
+        <div class="stat-number">{{ total_exams }}</div>
+
+        <div class="stat-description">
+            Examinations created
+        </div>
+    </div>
+
+
+    <div class="stat-card analytics-stat-card">
+        <div class="analytics-card-top">
+            <h3>Active Examinations</h3>
+            <span class="analytics-icon green">✓</span>
+        </div>
+
+        <div class="stat-number">{{ active_exams }}</div>
+
+        <div class="stat-description">
+            Currently available exams
+        </div>
+    </div>
+
+
+    <div class="stat-card analytics-stat-card">
+        <div class="analytics-card-top">
+            <h3>Total Submissions</h3>
+            <span class="analytics-icon orange">▥</span>
+        </div>
+
+        <div class="stat-number">{{ total_results }}</div>
+
+        <div class="stat-description">
+            Completed exam attempts
+        </div>
+    </div>
+
+</div>
+
+
+<!-- PERFORMANCE ANALYTICS -->
+<div class="content-card analytics-section">
+
+    <div class="analytics-section-heading">
+
+        <div>
+            <span class="analytics-eyebrow">ACADEMIC INSIGHTS</span>
+
+            <h3 class="section-title">Student Performance</h3>
+
+            <p class="section-description">
+                Overall performance across submitted examinations.
+            </p>
+        </div>
+
+        <span class="analytics-live-label">
+            <span></span> Overall Analytics
+        </span>
+
+    </div>
+
+
+    <div class="performance-grid">
+
+        <div class="performance-card">
+            <div class="performance-icon purple">◈</div>
+
+            <span>Average Score</span>
+
+            <strong>{{ average_score }}%</strong>
+
+            <small>Average student percentage</small>
+        </div>
+
+
+        <div class="performance-card">
+            <div class="performance-icon green">↗</div>
+
+            <span>Highest Score</span>
+
+            <strong>{{ highest_score }}%</strong>
+
+            <small>Best recorded percentage</small>
+        </div>
+
+
+        <div class="performance-card">
+            <div class="performance-icon orange">↘</div>
+
+            <span>Lowest Score</span>
+
+            <strong>{{ lowest_score }}%</strong>
+
+            <small>Lowest recorded percentage</small>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SUBMISSION CHART -->
+<div class="content-card analytics-section">
+
+    <div class="analytics-section-heading">
+
+        <div>
+            <span class="analytics-eyebrow">SUBMISSION ACTIVITY</span>
+
+            <h3 class="section-title">Examination Submissions</h3>
+
+            <p class="section-description">
+                Daily completed examinations over the last seven days.
+            </p>
+        </div>
+
+        <span class="chart-period">Last 7 Days</span>
+
+    </div>
+
+
+    <div class="submission-chart">
+
+        {% set chart_max = chart_values|max if chart_values else 0 %}
+
+        {% for label in chart_labels %}
+
+        {% set value = chart_values[loop.index0] %}
+
+        <div class="chart-column">
+
+            <div class="chart-value">
+                {{ value }}
+            </div>
+
+            <div class="chart-bar-area">
+
+                <div
+                    class="chart-bar"
+                    style="height: {{ (value / chart_max * 100) if chart_max > 0 else 3 }}%;"
+                    title="{{ value }} submissions"
+                ></div>
+
+            </div>
+
+            <span class="chart-label">{{ label }}</span>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="chart-footer">
+        <span class="chart-legend-dot"></span>
+        Completed examination submissions
+    </div>
+
+</div>
+
+
+<!-- QUICK ACTIONS -->
+<div class="content-card analytics-section">
+
+    <h3 class="section-title">Quick Actions</h3>
+
+    <p class="section-description">
+        Quickly access your important management features.
+    </p>
+
+
+    <div class="quick-actions">
+
+        <a href="{{ url_for('create_exam') }}" class="action-card">
+
+            <div class="action-icon purple">＋</div>
+
+            <div>
+                <strong>Create Examination</strong>
+                <span>Set up a new examination</span>
+            </div>
+
+            <span class="action-arrow">→</span>
+
+        </a>
+
+
+        <a href="{{ url_for('admin_questions') }}" class="action-card">
+
+            <div class="action-icon blue">✎</div>
+
+            <div>
+                <strong>Manage Questions</strong>
+                <span>Create and organize MCQs</span>
+            </div>
+
+            <span class="action-arrow">→</span>
+
+        </a>
+
+
+        <a href="{{ url_for('admin_students') }}" class="quick-action-card">
+
+            <div class="action-icon green">♙</div>
+
+            <div>
+                <strong>View Students</strong>
+                <span>Student management coming soon</span>
+            </div>
+
+            <span class="action-arrow">→</span>
+
+        </a>
+
+
+        <a href="#recent-submissions" class="action-card">
+
+            <div class="action-icon orange">▥</div>
+
+            <div>
+                <strong>View Results</strong>
+                <span>Review recent exam submissions</span>
+            </div>
+
+            <span class="action-arrow">→</span>
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- RECENT STUDENT SUBMISSIONS -->
+<div class="content-card analytics-section" id="recent-submissions">
+
+    <div class="table-heading">
+
+        <div>
+            <span class="analytics-eyebrow">STUDENT ACTIVITY</span>
+
+            <h3 class="section-title">Recent Submissions</h3>
+
+            <p class="section-description">
+                Latest completed examinations by students.
+            </p>
+        </div>
+
+        <span class="table-count">
+            {{ total_results }} Total
+        </span>
+
+    </div>
+
+
+    {% if recent_submissions %}
+
+    <div class="table-wrapper">
+
+        <table class="exam-table analytics-table">
+
+            <thead>
+                <tr>
+                    <th>STUDENT</th>
+                    <th>EXAMINATION</th>
+                    <th>SCORE</th>
+                    <th>PERFORMANCE</th>
+                    <th>SUBMITTED</th>
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                {% for item in recent_submissions %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ item.student_name }}</strong>
+
+                        <span class="exam-description">
+                            Student
+                        </span>
+                    </td>
+
+
+                    <td>
+                        <strong>{{ item.exam_title }}</strong>
+                    </td>
+
+
+                    <td>
+                        <strong>
+                            {{ item.score }}/{{ item.total_marks }}
+                        </strong>
+                    </td>
+
+
+                    <td>
+
+                        <div class="performance-cell">
+
+                            <strong>{{ item.percentage }}%</strong>
+
+                            <div class="mini-progress">
+                                <div
+                                    style="width: {{ [item.percentage, 100]|min }}%;"
+                                ></div>
+                            </div>
+
+                        </div>
+
+                    </td>
+
+
+                    <td>
+                        {% if item.submitted_at %}
+                            {{ item.submitted_at.strftime("%d %b %Y") }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <div class="empty-icon">▥</div>
+
+        <h3>No submissions yet</h3>
+
+        <p>
+            Student examination submissions will appear here.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- RECENT EXAMINATIONS -->
+<div class="content-card analytics-section">
+
+    <div class="table-heading">
+
+        <div>
+            <span class="analytics-eyebrow">EXAM MANAGEMENT</span>
+
+            <h3 class="section-title">Recent Examinations</h3>
+
+            <p class="section-description">
+                Your latest created examinations.
+            </p>
+        </div>
+
+        <span class="table-count">
+            {{ total_exams }} Total
+        </span>
+
+    </div>
+
+
+    {% if recent_exams %}
+
+    <div class="table-wrapper">
+
+        <table class="exam-table">
+
+            <thead>
+                <tr>
+                    <th>EXAMINATION</th>
+                    <th>DURATION</th>
+                    <th>QUESTIONS</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                {% for exam in recent_exams %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ exam.title }}</strong>
+
+                        <span class="exam-description">
+                            {{ exam.description or "No description added" }}
+                        </span>
+                    </td>
+
+
+                    <td>{{ exam.duration }} minutes</td>
+
+
+                    <td>{{ exam.questions|length }}</td>
+
+
+                    <td>
+                        {% if exam.is_active %}
+                            <span class="status active">Active</span>
+                        {% else %}
+                            <span class="status inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <div class="empty-icon">▤</div>
+
+        <h3>No examinations yet</h3>
+
+        <p>
+            Your examinations will appear here once you create them.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

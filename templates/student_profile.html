@@ -1,0 +1,167 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | ExamPro{% endblock %}
+
+{% block breadcrumb %}Student / My Profile{% endblock %}
+
+{% block page_heading %}My Profile{% endblock %}
+
+{% block page_subtitle %}
+Manage your personal information and account security.
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <!-- PROFILE INFORMATION -->
+    <div class="profile-card">
+
+        <div class="profile-card-header">
+            <div class="profile-avatar">
+                {{ student.name[0]|upper }}
+            </div>
+
+            <div>
+                <h2>{{ student.name }}</h2>
+                <p>Student Account</p>
+            </div>
+        </div>
+
+        <div class="profile-details">
+
+            <div class="profile-detail-item">
+                <span>Full Name</span>
+                <strong>{{ student.name }}</strong>
+            </div>
+
+            <div class="profile-detail-item">
+                <span>Email Address</span>
+                <strong>{{ student.email }}</strong>
+            </div>
+
+            <div class="profile-detail-item">
+                <span>Account Type</span>
+                <strong>Student</strong>
+            </div>
+
+            <div class="profile-detail-item">
+                <span>Joined On</span>
+                <strong>
+                    {{ student.created_at.strftime('%d %b %Y') if student.created_at else 'N/A' }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- UPDATE PROFILE -->
+    <div class="profile-form-card">
+
+        <div class="profile-section-heading">
+            <h2>Personal Information</h2>
+            <p>Update your registered name.</p>
+        </div>
+
+        <form method="POST">
+
+            <input type="hidden" name="action" value="update_profile">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ student.name }}"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    value="{{ student.email }}"
+                    disabled
+                >
+
+                <small>Email address cannot be changed here.</small>
+            </div>
+
+            <button type="submit" class="profile-save-btn">
+                Save Changes
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- CHANGE PASSWORD -->
+    <div class="profile-form-card">
+
+        <div class="profile-section-heading">
+            <h2>Change Password</h2>
+            <p>Keep your account secure with a strong password.</p>
+        </div>
+
+        <form method="POST">
+
+            <input type="hidden" name="action" value="change_password">
+
+            <div class="form-group">
+                <label for="current_password">Current Password</label>
+
+                <input
+                    type="password"
+                    id="current_password"
+                    name="current_password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="new_password">New Password</label>
+
+                <input
+                    type="password"
+                    id="new_password"
+                    name="new_password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm New Password</label>
+
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="profile-save-btn">
+                Update Password
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

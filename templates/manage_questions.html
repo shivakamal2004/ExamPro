@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Questions | ExamPro{% endblock %}
+
+{% block breadcrumb %}
+Admin / Questions / Manage
+{% endblock %}
+
+{% block page_heading %}Manage Questions{% endblock %}
+
+{% block page_subtitle %}
+Create, edit and organize examination questions.
+{% endblock %}
+
+{% block content %}
+
+<div class="content-card">
+
+    <div class="table-heading">
+
+        <div>
+            <h3 class="section-title">{{ exam.title }}</h3>
+
+            <p class="section-description">
+                {{ exam.description or "Manage questions for this examination." }}
+            </p>
+        </div>
+
+        <span class="table-count">
+            {{ questions|length }} Questions
+        </span>
+
+    </div>
+
+    <div class="form-actions">
+
+        <a
+            href="{{ url_for('admin_questions') }}"
+            class="btn-secondary"
+        >
+            ← All Examinations
+        </a>
+
+        <a
+            href="{{ url_for('create_question', exam_id=exam.id) }}"
+            class="btn-primary"
+        >
+            + Add Question
+        </a>
+
+    </div>
+
+</div>
+
+
+{% if questions %}
+
+    {% for question in questions %}
+
+    <div class="content-card question-card">
+
+        <div class="table-heading">
+
+            <div>
+                <span class="table-count">
+                    QUESTION {{ loop.index }}
+                </span>
+
+                <h3 class="section-title">
+                    {{ question.question_text }}
+                </h3>
+            </div>
+
+            <span class="table-count">
+                {{ question.marks }} Marks
+            </span>
+
+        </div>
+
+
+        <div class="question-options">
+
+            <div class="{% if question.correct_option == 'A' %}correct-option{% endif %}">
+                <strong>A.</strong> {{ question.option_a }}
+            </div>
+
+            <div class="{% if question.correct_option == 'B' %}correct-option{% endif %}">
+                <strong>B.</strong> {{ question.option_b }}
+            </div>
+
+            <div class="{% if question.correct_option == 'C' %}correct-option{% endif %}">
+                <strong>C.</strong> {{ question.option_c }}
+            </div>
+
+            <div class="{% if question.correct_option == 'D' %}correct-option{% endif %}">
+                <strong>D.</strong> {{ question.option_d }}
+            </div>
+
+        </div>
+
+
+        <p class="section-description">
+            Correct Answer: <strong>{{ question.correct_option }}</strong>
+        </p>
+
+
+        <div class="form-actions">
+
+            <a
+                href="{{ url_for('edit_question', question_id=question.id) }}"
+                class="btn-secondary"
+            >
+                ✎ Edit Question
+            </a>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('delete_question', question_id=question.id) }}"
+                onsubmit="return confirm('Are you sure you want to permanently delete this question?');"
+            >
+
+                <button type="submit" class="btn-danger">
+                    Delete Question
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div class="content-card empty-state">
+
+        <div class="empty-icon">▤</div>
+
+        <h3>No questions added yet</h3>
+
+        <p>
+            Start building this examination by adding your first question.
+        </p>
+
+        <a
+            href="{{ url_for('create_question', exam_id=exam.id) }}"
+            class="btn-primary"
+        >
+            + Add First Question
+        </a>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

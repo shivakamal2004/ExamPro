@@ -1,0 +1,382 @@
+
+{% extends "base.html" %}
+
+{% block title %}Help & FAQs | ExamPro{% endblock %}
+
+{% block breadcrumb %}Student / Help & FAQs{% endblock %}
+
+{% block page_heading %}Help & FAQs{% endblock %}
+
+{% block page_subtitle %}
+Find answers to common questions about your account and examinations.
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .help-page {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .help-intro {
+        padding: 25px;
+        border-radius: 14px;
+        background: var(--theme-card, #ffffff);
+        border: 1px solid var(--theme-border, #e5e7eb);
+        margin-bottom: 25px;
+    }
+
+    .help-intro h2 {
+        margin: 0 0 8px;
+        color: var(--theme-text, #1f2937);
+    }
+
+    .help-intro p {
+        color: var(--theme-muted, #6b7280);
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .faq-search {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--theme-border, #d1d5db);
+        background: var(--theme-input, #ffffff);
+        color: var(--theme-text, #1f2937);
+        margin: 20px 0;
+        outline: none;
+        font-size: 14px;
+    }
+
+    .faq-search:focus {
+        border-color: #6366f1;
+    }
+
+    .faq-search::placeholder {
+        color: var(--theme-muted, #6b7280);
+    }
+
+    .faq-category {
+        margin-bottom: 28px;
+    }
+
+    .faq-category h3 {
+        color: var(--theme-text, #1f2937);
+        font-size: 18px;
+        margin-bottom: 14px;
+    }
+
+    .faq-item {
+        background: var(--theme-card, #ffffff);
+        border: 1px solid var(--theme-border, #e5e7eb);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        overflow: hidden;
+    }
+
+    .faq-question {
+        width: 100%;
+        padding: 17px 20px;
+        border: none;
+        background: transparent;
+        color: var(--theme-text, #1f2937);
+        text-align: left;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .faq-question:hover {
+        background: var(--theme-hover, rgba(99, 102, 241, 0.06));
+    }
+
+    .faq-arrow {
+        font-size: 18px;
+        transition: transform 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .faq-answer {
+        display: none;
+        padding: 0 20px 18px;
+        color: var(--theme-muted, #6b7280);
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .faq-item.active .faq-answer {
+        display: block;
+    }
+
+    .faq-item.active .faq-arrow {
+        transform: rotate(180deg);
+    }
+
+    .faq-empty {
+        display: none;
+        text-align: center;
+        padding: 30px;
+        color: var(--theme-muted, #6b7280);
+        background: var(--theme-card, #ffffff);
+        border: 1px solid var(--theme-border, #e5e7eb);
+        border-radius: 10px;
+    }
+
+    .help-contact {
+        margin-top: 30px;
+        padding: 25px;
+        border-radius: 12px;
+        background: var(--theme-card, #ffffff);
+        border: 1px solid var(--theme-border, #e5e7eb);
+        color: var(--theme-text, #1f2937);
+    }
+
+    .help-contact h3 {
+        margin: 0 0 10px;
+    }
+
+    .help-contact p {
+        color: var(--theme-muted, #6b7280);
+        margin: 7px 0 0;
+        line-height: 1.6;
+    }
+
+    .help-contact a {
+        color: #6366f1;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .help-contact a:hover {
+        text-decoration: underline;
+    }
+
+    .faq-item[hidden],
+    .faq-category[hidden] {
+        display: none !important;
+    }
+
+    @media (max-width: 600px) {
+        .help-intro,
+        .help-contact {
+            padding: 18px;
+        }
+
+        .faq-question {
+            padding: 15px;
+            font-size: 14px;
+        }
+
+        .faq-answer {
+            padding: 0 15px 15px;
+        }
+    }
+</style>
+
+<div class="help-page">
+
+    <!-- INTRODUCTION -->
+    <div class="help-intro">
+        <h2>How can we help you?</h2>
+
+        <p>
+            Browse the frequently asked questions below to find
+            solutions to common ExamPro problems.
+        </p>
+    </div>
+
+
+    <!-- SEARCH -->
+    <input
+        type="search"
+        id="faqSearch"
+        class="faq-search"
+        placeholder="Search for a question..."
+        autocomplete="off"
+        aria-label="Search frequently asked questions"
+    >
+
+
+    <!-- FAQ CATEGORIES -->
+    {% set categories = [
+        "Login & Account",
+        "Examinations",
+        "During an Examination",
+        "Results"
+    ] %}
+
+    {% for category in categories %}
+
+    <div class="faq-category">
+
+        <h3>{{ category }}</h3>
+
+        {% for faq in faqs if faq.category == category %}
+
+        <div
+            class="faq-item"
+            data-question="{{ faq.question|lower }}"
+            data-answer="{{ faq.answer|lower }}"
+            data-category="{{ faq.category|lower }}"
+        >
+
+            <button
+                type="button"
+                class="faq-question"
+                aria-expanded="false"
+            >
+                <span>{{ faq.question }}</span>
+                <span class="faq-arrow">⌄</span>
+            </button>
+
+            <div class="faq-answer">
+                {{ faq.answer }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endfor %}
+
+
+    <!-- NO SEARCH RESULTS -->
+    <div class="faq-empty" id="faqEmpty">
+        <h3>No matching questions found.</h3>
+        <p>Try searching with different keywords.</p>
+    </div>
+
+
+    <!-- CONTACT ADMINISTRATOR -->
+    <div class="help-contact">
+
+        <h3>Still need help?</h3>
+
+        <p>
+            If you cannot find the answer to your question,
+            please contact your ExamPro administrator.
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+
+            <a href="mailto:kidora028@gmail.com">
+                kidora028@gmail.com
+            </a>
+        </p>
+
+        <p>
+            Click the email address above to contact the administrator.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("faqSearch");
+
+    const faqItems = document.querySelectorAll(".faq-item");
+
+    const categories = document.querySelectorAll(".faq-category");
+
+    const emptyMessage = document.getElementById("faqEmpty");
+
+
+    // EXPAND AND COLLAPSE FAQ ANSWERS
+
+    document.querySelectorAll(".faq-question").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const item = button.closest(".faq-item");
+
+            const isOpen = item.classList.contains("active");
+
+            item.classList.toggle("active", !isOpen);
+
+            button.setAttribute("aria-expanded", String(!isOpen));
+
+        });
+
+    });
+
+
+    // SEARCH FAQ QUESTIONS AND ANSWERS
+
+    searchInput.addEventListener("input", function () {
+
+        const searchText = searchInput.value.toLowerCase().trim();
+
+        let visibleCount = 0;
+
+
+        faqItems.forEach(function (item) {
+
+            const question = item.dataset.question;
+
+            const answer = item.dataset.answer;
+
+            const category = item.dataset.category;
+
+
+            const matches =
+                question.includes(searchText) ||
+                answer.includes(searchText) ||
+                category.includes(searchText);
+
+
+            item.hidden = !matches;
+
+
+            if (!matches) {
+
+                item.classList.remove("active");
+
+                item.querySelector(".faq-question")
+                    .setAttribute("aria-expanded", "false");
+
+            }
+
+            if (matches) {
+                visibleCount++;
+            }
+
+        });
+
+
+        // HIDE EMPTY CATEGORIES
+
+        categories.forEach(function (category) {
+
+            const visibleItems = category.querySelectorAll(
+                ".faq-item:not([hidden])"
+            );
+
+            category.hidden = visibleItems.length === 0;
+
+        });
+
+
+        // SHOW EMPTY SEARCH MESSAGE
+
+        emptyMessage.style.display =
+            visibleCount === 0 ? "block" : "none";
+
+    });
+
+});
+</script>
+
+{% endblock %}

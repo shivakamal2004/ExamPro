@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ExamPro{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">E</div>
+
+                <div>
+                    <h2>ExamPro</h2>
+                    <span>Examination Platform</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+
+                <p class="sidebar-heading">WORKSPACE</p>
+
+                <a href="{{ url_for('dashboard') }}"
+                    class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon">▦</span>
+                    <span>Dashboard</span>
+                </a>
+
+                {% if current_user.role == "admin" %}
+
+                <p class="sidebar-heading">MANAGEMENT</p>
+
+                <a href="{{ url_for('admin_exams') }}"
+                    class="nav-link {% if request.endpoint in ['admin_exams', 'edit_exam'] %}active{% endif %}">
+                    <span class="nav-icon">▤</span>
+                    <span>Examinations</span>
+                </a>
+
+                <a href="{{ url_for('admin_questions') }}"
+                    class="nav-link {% if request.endpoint in ['admin_questions', 'manage_questions', 'add_question', 'edit_question'] %}active{% endif %}">
+                    <span class="nav-icon">✎</span>
+                    <span>Questions</span>
+                </a>
+
+                <a href="{{ url_for('admin_students') }}"
+                    class="nav-link {% if request.endpoint in ['admin_students', 'admin_student_detail'] %}active{% endif %}">
+                    <span class="nav-icon">♙</span>
+                    <span>Students</span>
+                </a>
+
+                <a href="{{ url_for('admin_results') }}"
+                    class="nav-link {% if request.endpoint == 'admin_results' %}active{% endif %}">
+                    <span class="nav-icon">▥</span>
+                    <span>Results & Reports</span>
+                </a>
+
+                {% else %}
+
+                <p class="sidebar-heading">MY LEARNING</p>
+
+                <a href="{{ url_for('dashboard') }}#available-exams" class="nav-link">
+                    <span class="nav-icon">▤</span>
+                    <span>Available Exams</span>
+                </a>
+
+                <a href="{{ url_for('dashboard') }}#my-results" class="nav-link">
+                    <span class="nav-icon">◷</span>
+                    <span>My Results</span>
+                </a>
+
+                <a href="{{ url_for('student_profile') }}"
+                    class="nav-link {% if request.endpoint == 'student_profile' %}active{% endif %}">
+                    <span class="nav-icon">👤</span>
+                    <span>My Profile</span>
+                </a>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- SIDEBAR BOTTOM -->
+            <a href="{{ url_for('student_help') }}" class="sidebar-help">
+                <div class="help-icon">?</div>
+                <div>
+                    <strong>Need help?</strong>
+                    <span>We're here to help you.</span>
+                </div>
+            </a>
+
+                       <a href="{{ url_for('logout') }}" class="logout-link">
+                <span class="nav-icon">↪</span>
+                <span>Sign out</span>
+            </a>
+
+        </aside>
+
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <p class="breadcrumb">
+                    ExamPro / {% block breadcrumb %}Dashboard{% endblock %}
+                </p>
+
+                <h1>
+                    {% block page_heading %}Dashboard{% endblock %}
+                </h1>
+
+                <p class="page-subtitle">
+                    {% block page_subtitle %}
+                    Welcome back! Here's your overview.
+                    {% endblock %}
+                </p>
+
+            </div>
+
+
+            <div class="topbar-right">
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch theme"
+                    title="Switch theme">
+                    ☾
+                </button>
+
+                <div class="date-label">
+                    <span>●</span> System Online
+                </div>
+
+                <div class="profile">
+
+                    <div class="profile-avatar">
+                        {{ current_user.name[0]|upper }}
+                    </div>
+
+                    <div class="profile-details">
+                        <strong>{{ current_user.name }}</strong>
+                        <span>{{ current_user.role|capitalize }}</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+            {% for category, message in messages %}
+
+            <div class="flash-message">
+                {{ message }}
+            </div>
+
+            {% endfor %}
+
+            {% endif %}
+
+            {% endwith %}
+
+
+            {% block content %}
+            {% endblock %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+
+            <span>© 2026 ExamPro. All rights reserved.</span>
+
+            <span>Learn. Assess. Achieve.</span>
+
+        </footer>
+
+    </main>
+
+    </div>
+    <script>
+        const savedTheme = localStorage.getItem("exampro-theme") || "light";
+
+        document.documentElement.setAttribute("data-theme", savedTheme);
+
+        const themeButton = document.getElementById("theme-toggle");
+
+        function updateThemeButton() {
+            const currentTheme = document.documentElement.getAttribute("data-theme");
+            themeButton.textContent = currentTheme === "dark" ? "☀" : "☾";
+            themeButton.title = currentTheme === "dark"
+                ? "Switch to Light Mode"
+                : "Switch to Dark Mode";
+        }
+
+        updateThemeButton();
+
+        themeButton.addEventListener("click", function () {
+            const currentTheme = document.documentElement.getAttribute("data-theme");
+            const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+            document.documentElement.setAttribute("data-theme", newTheme);
+            localStorage.setItem("exampro-theme", newTheme);
+
+            updateThemeButton();
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,217 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Examination | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Examinations / Create{% endblock %}
+
+{% block page_heading %}Create Examination{% endblock %}
+
+{% block page_subtitle %}
+Set up a new examination for your students.
+{% endblock %}
+
+{% block content %}
+
+<div class="form-layout">
+
+    <div class="content-card exam-form-card">
+
+        <div class="form-heading">
+            <div class="form-heading-icon">＋</div>
+
+            <div>
+                <h3>Examination Details</h3>
+                <p>Enter the basic information for your examination.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('create_exam') }}">
+
+            <div class="form-group">
+                <label for="title">Examination Title *</label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Python Programming Assessment"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Describe the examination, topics and instructions..."
+                ></textarea>
+
+                <span class="field-hint">
+                    Give students a clear idea of what this examination covers.
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label for="duration">Duration (Minutes) *</label>
+
+                <input
+                    type="number"
+                    id="duration"
+                    name="duration"
+                    min="1"
+                    max="600"
+                    placeholder="e.g. 60"
+                    required
+                >
+
+                <span class="field-hint">
+                    Maximum examination duration: 600 minutes.
+                </span>
+            </div>
+
+            <div class="schedule-section">
+
+                <div class="form-heading">
+                    <div class="form-heading-icon">◷</div>
+
+                    <div>
+                        <h3>Exam Schedule</h3>
+                        <p>Choose when students can access this examination.</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="available_from">
+                        Available From (IST) *
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        id="available_from"
+                        name="available_from"
+                        required
+                    >
+
+                    <span class="field-hint">
+                        Students can start the examination from this date and time.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="available_until">
+                        Available Until (IST) *
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        id="available_until"
+                        name="available_until"
+                        required
+                    >
+
+                    <span class="field-hint">
+                        Students cannot start the examination at or after this time.
+                    </span>
+                </div>
+
+                <div class="schedule-note">
+                    All scheduled times are interpreted as India Standard Time (IST).
+                    Students who have already started an examination can continue
+                    until their individual exam timer expires.
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Examination Publishing</label>
+
+                <label class="toggle-option">
+
+                    <input
+                        type="checkbox"
+                        name="is_active"
+                        checked
+                    >
+
+                    <span>
+                        <strong>Publish examination</strong>
+                        <small>
+                            Make this examination available according to its schedule.
+                        </small>
+                    </span>
+
+                </label>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="secondary-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="primary-button">
+                    Create Examination →
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="exam-info-card">
+
+        <div class="info-icon">✦</div>
+
+        <h3>Before you publish</h3>
+
+        <p>
+            A well-organized examination gives students a better
+            assessment experience.
+        </p>
+
+        <div class="info-point">
+            <span>01</span>
+            <div>
+                <strong>Choose a clear title</strong>
+                <small>Use a meaningful examination name.</small>
+            </div>
+        </div>
+
+        <div class="info-point">
+            <span>02</span>
+            <div>
+                <strong>Set the time limit</strong>
+                <small>Give students enough time to complete the test.</small>
+            </div>
+        </div>
+
+        <div class="info-point">
+            <span>03</span>
+            <div>
+                <strong>Set the availability window</strong>
+                <small>Control when students can start and when access closes.</small>
+            </div>
+        </div>
+
+        <div class="info-point">
+            <span>04</span>
+            <div>
+                <strong>Add questions next</strong>
+                <small>You'll be able to add MCQs after creating the exam.</small>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

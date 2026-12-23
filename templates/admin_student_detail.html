@@ -1,0 +1,236 @@
+
+{% extends "base.html" %}
+
+{% block title %}Student Profile | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Students / Profile{% endblock %}
+
+{% block page_heading %}Student Profile{% endblock %}
+
+{% block page_subtitle %}
+View student information and examination performance.
+{% endblock %}
+
+{% block content %}
+
+<div class="student-profile-page">
+
+    <!-- BACK BUTTON -->
+
+    <a href="{{ url_for('admin_students') }}" class="student-back-link">
+        ← Back to Students
+    </a>
+
+    <!-- PROFILE HEADER -->
+
+    <div class="student-profile-header">
+
+        <div class="student-profile-identity">
+
+            <div class="student-profile-avatar">
+                {{ student.name[:1]|upper }}
+            </div>
+
+            <div>
+                <span class="student-profile-label">STUDENT ACCOUNT</span>
+
+                <h2>{{ student.name }}</h2>
+
+                <p>{{ student.email }}</p>
+
+                <small>Student ID: #{{ student.id }}</small>
+            </div>
+
+        </div>
+
+        <div class="student-profile-status">
+            <span class="student-status-dot"></span>
+            Registered Student
+        </div>
+
+    </div>
+
+    <!-- STUDENT INFORMATION -->
+
+    <div class="student-profile-info-card">
+
+        <h3>Personal Information</h3>
+
+        <div class="student-info-grid">
+
+            <div class="student-info-item">
+                <span>Full Name</span>
+                <strong>{{ student.name }}</strong>
+            </div>
+
+            <div class="student-info-item">
+                <span>Email Address</span>
+                <strong>{{ student.email }}</strong>
+            </div>
+
+            <div class="student-info-item">
+                <span>Account Role</span>
+                <strong>Student</strong>
+            </div>
+
+            <div class="student-info-item">
+                <span>Registration Date</span>
+                <strong>
+                    {% if student.created_at %}
+                        {{ student.created_at.strftime('%d %B %Y') }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PERFORMANCE STATISTICS -->
+
+    <div class="student-performance-section">
+
+        <div class="student-section-heading">
+            <h3>Academic Performance</h3>
+            <p>Summary of the student's examination results.</p>
+        </div>
+
+        <div class="student-performance-grid">
+
+            <div class="student-performance-card">
+                <span class="student-performance-icon">📝</span>
+                <p>Total Examinations</p>
+                <h2>{{ total_attempts }}</h2>
+                <small>Submitted examinations</small>
+            </div>
+
+            <div class="student-performance-card">
+                <span class="student-performance-icon">📊</span>
+                <p>Average Percentage</p>
+                <h2>{{ average_percentage }}%</h2>
+                <small>Overall average performance</small>
+            </div>
+
+            <div class="student-performance-card">
+                <span class="student-performance-icon">🏆</span>
+                <p>Highest Percentage</p>
+                <h2>{{ highest_percentage }}%</h2>
+                <small>Best examination performance</small>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- EXAMINATION HISTORY -->
+
+    <div class="student-history-card">
+
+        <div class="student-history-heading">
+            <div>
+                <h3>Examination History</h3>
+                <p>All examinations submitted by this student.</p>
+            </div>
+
+            <span>{{ total_attempts }} Results</span>
+        </div>
+
+        <div class="student-history-table-wrapper">
+
+            <table class="student-history-table">
+
+                <thead>
+                    <tr>
+                        <th>Examination</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Performance</th>
+                        <th>Submission Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in exam_history %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ item.exam_title }}</strong>
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ item.score }} / {{ item.total_marks }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <strong>{{ item.percentage }}%</strong>
+                        </td>
+
+                        <td>
+
+                            {% if item.percentage >= 75 %}
+
+                                <span class="student-result-badge excellent">
+                                    Excellent
+                                </span>
+
+                            {% elif item.percentage >= 50 %}
+
+                                <span class="student-result-badge average">
+                                    Good
+                                </span>
+
+                            {% else %}
+
+                                <span class="student-result-badge needs-improvement">
+                                    Needs Improvement
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {% if item.submitted_at %}
+                                {{ item.submitted_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5">
+
+                            <div class="student-history-empty">
+                                <div>📋</div>
+                                <h3>No examination history</h3>
+                                <p>
+                                    This student has not submitted any examinations yet.
+                                </p>
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

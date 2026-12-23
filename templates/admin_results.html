@@ -1,0 +1,211 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Results | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Results Management{% endblock %}
+
+{% block page_heading %}Results Management{% endblock %}
+
+{% block page_subtitle %}
+Monitor student examination performance and submissions.
+{% endblock %}
+
+{% block content %}
+
+<div class="student-management-page">
+
+    <!-- HEADER -->
+    <div class="student-management-header">
+
+        <div>
+            <h2>All Examination Results</h2>
+            <p>Search, filter and review student performance.</p>
+        </div>
+
+        <div class="student-count-badge">
+            {{ result_data|length }} Results
+        </div>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <div class="student-table-card results-filter-card">
+
+        <form method="GET" action="{{ url_for('admin_results') }}"
+              class="results-filter-form">
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search student, email or examination..."
+                class="student-search-input"
+            >
+
+            <select name="exam_id" class="results-exam-select">
+
+                <option value="">All Examinations</option>
+
+                {% for exam in exams %}
+
+                <option
+                    value="{{ exam.id }}"
+                    {% if selected_exam == exam.id %}selected{% endif %}
+                >
+                    {{ exam.title }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit" class="student-view-btn">
+                Search
+            </button>
+
+            <a href="{{ url_for('admin_results') }}"
+               class="results-reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- RESULTS TABLE -->
+    {% if result_data %}
+
+    <div class="student-table-card">
+
+        <div class="table-responsive">
+
+            <table class="student-management-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Examination</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Performance</th>
+                        <th>Submitted On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in result_data %}
+
+                    {% set result = item.result %}
+
+                    <tr>
+
+                        <!-- STUDENT -->
+                        <td>
+                            <div class="student-identity">
+
+                                <div class="student-avatar">
+                                    {{ item.student.name[:1]|upper }}
+                                </div>
+
+                                <div>
+                                    <strong>{{ item.student.name }}</strong>
+                                    <small>{{ item.student.email }}</small>
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <!-- EXAM -->
+                        <td>
+                            <strong>{{ item.exam.title }}</strong>
+                        </td>
+
+                        <!-- SCORE -->
+                        <td>
+                            <strong>
+                                {{ result.score }} / {{ result.total_marks }}
+                            </strong>
+                        </td>
+
+                        <!-- PERCENTAGE -->
+                        <td>
+                            <strong>{{ item.percentage }}%</strong>
+                        </td>
+
+                        <!-- PERFORMANCE -->
+                        <td>
+
+                            {% if item.percentage >= 90 %}
+
+                                <span class="result-performance excellent">
+                                    Outstanding
+                                </span>
+
+                            {% elif item.percentage >= 75 %}
+
+                                <span class="result-performance good">
+                                    Very Good
+                                </span>
+
+                            {% elif item.percentage >= 50 %}
+
+                                <span class="result-performance average">
+                                    Good
+                                </span>
+
+                            {% else %}
+
+                                <span class="result-performance poor">
+                                    Needs Improvement
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- DATE -->
+                        <td>
+                            {{ result.submitted_at.strftime('%d %b %Y, %I:%M %p') if result.submitted_at else 'N/A' }}
+                        </td>
+
+                        <!-- ACTION -->
+                        <td>
+                            <a
+                                href="{{ url_for('admin_student_detail', student_id=item.student.id) }}"
+                                class="student-view-btn"
+                            >
+                                View Student
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="student-table-card">
+
+        <div class="empty-state">
+            <h3>No results found</h3>
+            <p>There are no examination results matching your search.</p>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,264 @@
+
+{% extends "base.html" %}
+
+{% block title %}Add Question | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Questions / Add New{% endblock %}
+
+{% block page_heading %}Add New Question{% endblock %}
+
+{% block page_subtitle %}
+Create a multiple-choice question with a detailed learning explanation.
+{% endblock %}
+
+{% block content %}
+
+<div class="question-form-layout">
+
+    <div class="content-card question-form-card">
+
+        <div class="form-heading">
+            <div class="form-heading-icon">✎</div>
+            <div>
+                <h3>Question Details</h3>
+                <p>Write your question and provide four possible answers.</p>
+            </div>
+        </div>
+
+        <div class="selected-exam">
+            <span>ADDING QUESTION TO</span>
+            <strong>{{ exam.title }}</strong>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('create_question', exam_id=exam.id) }}"
+        >
+
+            <div class="form-group">
+                <label for="question_text">Question *</label>
+
+                <textarea
+                    id="question_text"
+                    name="question_text"
+                    rows="4"
+                    placeholder="Enter your question here..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="options-heading">
+                <h3>Answer Options</h3>
+                <p>Enter all four options and select the correct answer.</p>
+            </div>
+
+            <div class="option-input-group">
+                <div class="option-letter">A</div>
+
+                <input
+                    type="text"
+                    name="option_a"
+                    placeholder="Enter option A"
+                    maxlength="255"
+                    required
+                >
+
+                <label class="correct-radio">
+                    <input
+                        type="radio"
+                        name="correct_option"
+                        value="A"
+                        required
+                    >
+                    Correct
+                </label>
+            </div>
+
+            <div class="option-input-group">
+                <div class="option-letter">B</div>
+
+                <input
+                    type="text"
+                    name="option_b"
+                    placeholder="Enter option B"
+                    maxlength="255"
+                    required
+                >
+
+                <label class="correct-radio">
+                    <input
+                        type="radio"
+                        name="correct_option"
+                        value="B"
+                    >
+                    Correct
+                </label>
+            </div>
+
+            <div class="option-input-group">
+                <div class="option-letter">C</div>
+
+                <input
+                    type="text"
+                    name="option_c"
+                    placeholder="Enter option C"
+                    maxlength="255"
+                    required
+                >
+
+                <label class="correct-radio">
+                    <input
+                        type="radio"
+                        name="correct_option"
+                        value="C"
+                    >
+                    Correct
+                </label>
+            </div>
+
+            <div class="option-input-group">
+                <div class="option-letter">D</div>
+
+                <input
+                    type="text"
+                    name="option_d"
+                    placeholder="Enter option D"
+                    maxlength="255"
+                    required
+                >
+
+                <label class="correct-radio">
+                    <input
+                        type="radio"
+                        name="correct_option"
+                        value="D"
+                    >
+                    Correct
+                </label>
+            </div>
+
+            <div class="form-group marks-field">
+                <label for="marks">Marks for this question *</label>
+
+                <input
+                    type="number"
+                    id="marks"
+                    name="marks"
+                    value="1"
+                    min="1"
+                    max="100"
+                    required
+                >
+            </div>
+
+            <!-- ANSWER EXPLANATION -->
+
+            <div class="explanation-editor">
+
+                <div class="explanation-editor-heading">
+                    <div class="explanation-icon">💡</div>
+
+                    <div>
+                        <h3>Answer Explanation</h3>
+                        <p>
+                            Help students understand the concept after
+                            completing the examination.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+
+                    <label for="explanation">
+                        Detailed Explanation
+                    </label>
+
+                    <textarea
+                        id="explanation"
+                        name="explanation"
+                        rows="7"
+                        placeholder="Explain why the selected correct answer is right. You can also explain why the other options are incorrect, provide examples, and share useful concepts..."
+                    ></textarea>
+
+                    <small class="explanation-help">
+                        Recommended: Explain the correct answer and
+                        clarify common mistakes in the other options.
+                    </small>
+
+                </div>
+
+                <div class="explanation-example">
+                    <strong>Example of a good explanation</strong>
+
+                    <p>
+                        Option B is correct because Python uses the
+                        <code>def</code> keyword to define a function.
+                        Option A is incorrect because <code>func</code>
+                        is not a Python function-definition keyword.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a
+                    href="{{ url_for('manage_questions', exam_id=exam.id) }}"
+                    class="secondary-button"
+                >
+                    Cancel
+                </a>
+
+                <button type="submit" class="primary-button">
+                    Save Question →
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="question-tips-card">
+
+        <div class="info-icon">✦</div>
+
+        <h3>Question Writing Tips</h3>
+
+        <p>
+            Create clear, fair and meaningful questions for your students.
+        </p>
+
+        <div class="tip-item">
+            <strong>01. Be specific</strong>
+            <span>Write questions that are easy to understand.</span>
+        </div>
+
+        <div class="tip-item">
+            <strong>02. Use good options</strong>
+            <span>Provide four meaningful answer choices.</span>
+        </div>
+
+        <div class="tip-item">
+            <strong>03. Verify your answer</strong>
+            <span>Double-check the correct answer before saving.</span>
+        </div>
+
+        <div class="tip-item">
+            <strong>04. Assign marks</strong>
+            <span>Choose marks according to question difficulty.</span>
+        </div>
+
+        <div class="tip-item">
+            <strong>05. Teach through explanations</strong>
+            <span>
+                Explain why the correct answer is right and why
+                students might choose the wrong options.
+            </span>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

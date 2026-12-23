@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Examination | ExamPro{% endblock %}
+
+{% block breadcrumb %}Admin / Manage Exams / Edit{% endblock %}
+
+{% block page_heading %}Edit Examination{% endblock %}
+
+{% block page_subtitle %}
+Update examination details and scheduled availability.
+{% endblock %}
+
+{% block content %}
+
+<div class="create-exam-container">
+
+    <div class="create-exam-card">
+
+        <div class="create-exam-header">
+            <h2>Examination Details</h2>
+            <p>Modify the examination information and availability schedule.</p>
+        </div>
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label for="title">Exam Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ exam.title }}"
+                    placeholder="Enter examination title"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Enter examination description"
+                >{{ exam.description or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="duration">Duration (Minutes)</label>
+                <input
+                    type="number"
+                    id="duration"
+                    name="duration"
+                    value="{{ exam.duration }}"
+                    min="1"
+                    max="600"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="available_from">
+                    Available From (IST)
+                </label>
+
+                <input
+                    type="datetime-local"
+                    id="available_from"
+                    name="available_from"
+                    value="{{ exam.available_from_input or '' }}"
+                    required
+                >
+
+                <small>
+                    Students can start the examination from this date and time.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="available_until">
+                    Available Until (IST)
+                </label>
+
+                <input
+                    type="datetime-local"
+                    id="available_until"
+                    name="available_until"
+                    value="{{ exam.available_until_input or '' }}"
+                    required
+                >
+
+                <small>
+                    Students cannot start new attempts at or after this time.
+                    Existing attempts can continue until their timer expires.
+                </small>
+            </div>
+
+            <div class="form-actions">
+
+                <a
+                    href="{{ url_for('admin_exams') }}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
